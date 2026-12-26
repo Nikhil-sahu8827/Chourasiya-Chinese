@@ -1,0 +1,328 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --measure-prose: 62ch;
+  --container-max: 1280px;
+}
+
+@media (min-width: 1441px) {
+  :root {
+    --container-max: 1360px;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply antialiased selection:bg-brand-500 selection:text-white text-gray-900 bg-gray-50;
+    font-family: var(--font-sans);
+    font-size: clamp(0.875rem, 1vw + 0.5rem, 1.0625rem);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    overflow-wrap: break-word;
+  }
+}
+
+@layer components {
+  /* Fluid Responsive Containers */
+  .page-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: 1rem;
+    padding-block: 1.5rem;
+  }
+
+  .admin-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: 1rem;
+  }
+
+  /* Main Hero Display Heading (Mobile 26-32px, Tablet 32-38px, Laptop/Desktop 36-48px) */
+  .hero-heading {
+    font-size: clamp(1.625rem, 3.2vw + 0.85rem, 3rem);
+    line-height: 1.18;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+
+  /* Page Main Heading (Mobile 26-30px, Tablet 30-36px, Laptop/Desktop 34-40px) */
+  .main-heading {
+    font-size: clamp(1.625rem, 2.2vw + 0.9rem, 2.5rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  /* Section Heading (Mobile 20-24px, Tablet 24-28px, Laptop/Desktop 26-32px) */
+  .section-heading {
+    font-size: clamp(1.25rem, 1.8vw + 0.7rem, 2rem);
+    line-height: 1.28;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+  }
+
+  /* Card Heading (Mobile 16-18px, Tablet 17-19px, Laptop/Desktop 18-20px) */
+  .card-heading {
+    font-size: clamp(1rem, 0.7vw + 0.82rem, 1.25rem);
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* Readable Body Copy (Mobile 14-16px, Tablet/Laptop/Desktop 15-17px) */
+  .body-text {
+    font-size: clamp(0.875rem, 0.45vw + 0.76rem, 1.0625rem);
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: var(--measure-prose);
+  }
+
+  /* Labels, Captions, Badges, Metadata (12-14px) */
+  .label-text {
+    font-size: clamp(0.75rem, 0.25vw + 0.69rem, 0.875rem);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  /* Tabular Prices */
+  .price-text {
+    font-size: clamp(1rem, 0.6vw + 0.84rem, 1.1875rem);
+    line-height: 1.3;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Accessible Touch-Friendly Buttons */
+  .btn-touch {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.25;
+  }
+}
+
+/* Device-Specific Typography & Layout Refinements */
+
+/* 1. Mobile Phones (320px - 767px) */
+@media (max-width: 767px) {
+  .hero-heading {
+    font-size: clamp(1.625rem, 5vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .main-heading {
+    font-size: clamp(1.625rem, 4.5vw, 1.875rem);
+    line-height: 1.22;
+  }
+
+  .section-heading {
+    font-size: clamp(1.25rem, 3.8vw, 1.5rem);
+    line-height: 1.3;
+  }
+
+  .card-heading {
+    font-size: clamp(1rem, 3.2vw, 1.125rem);
+  }
+
+  .body-text {
+    font-size: clamp(0.875rem, 2.5vw, 0.96875rem);
+    line-height: 1.58;
+  }
+}
+
+/* 2. Tablets (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .page-container {
+    padding-inline: 1.5rem;
+    padding-block: 2rem;
+  }
+
+  .admin-container {
+    padding: 1.5rem;
+  }
+
+  .hero-heading {
+    font-size: clamp(2rem, 4vw, 2.375rem);
+    line-height: 1.18;
+  }
+
+  .main-heading {
+    font-size: clamp(1.875rem, 3vw, 2.25rem);
+  }
+
+  .section-heading {
+    font-size: clamp(1.5rem, 2.5vw, 1.75rem);
+  }
+
+  .card-heading {
+    font-size: clamp(1.0625rem, 1.9vw, 1.1875rem);
+  }
+
+  .body-text {
+    font-size: clamp(0.9375rem, 1.6vw, 1.03125rem);
+  }
+}
+
+/* 3. Laptops (1025px - 1440px) */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .page-container {
+    padding-inline: 2rem;
+    padding-block: 2.5rem;
+  }
+
+  .admin-container {
+    padding: 2rem;
+  }
+
+  .hero-heading {
+    font-size: clamp(2.25rem, 3.2vw, 3rem);
+    line-height: 1.15;
+  }
+
+  .main-heading {
+    font-size: clamp(2.125rem, 2.5vw, 2.5rem);
+  }
+
+  .section-heading {
+    font-size: clamp(1.625rem, 2vw, 2rem);
+  }
+
+  .card-heading {
+    font-size: clamp(1.125rem, 1.3vw, 1.25rem);
+  }
+}
+
+/* 4. Large Desktop Monitors (1441px+) */
+@media (min-width: 1441px) {
+  .page-container {
+    padding-inline: 2.5rem;
+    padding-block: 3rem;
+  }
+
+  .admin-container {
+    padding: 2.25rem 2.5rem;
+  }
+
+  .hero-heading {
+    font-size: 3rem;
+    line-height: 1.14;
+  }
+
+  .main-heading {
+    font-size: 2.5rem;
+  }
+
+  .section-heading {
+    font-size: 2rem;
+  }
+
+  .card-heading {
+    font-size: 1.25rem;
+  }
+
+  .body-text {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Pulse animation for live orders */
+@keyframes ring-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(234, 88, 12, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0);
+  }
+}
+
+.animate-ring-pulse {
+  animation: ring-pulse 2s infinite;
+}
+
+.safe-area-bottom {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.font-script {
+  font-family: 'Kaushan Script', Georgia, cursive;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.45s ease-out both;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
