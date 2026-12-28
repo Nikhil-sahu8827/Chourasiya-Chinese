@@ -27,7 +27,7 @@ export function resolveMediaUrl(url, fallback) {
     return url;
   }
   const origin = resolveApiOrigin();
-  if (origin && url.startsWith('/')) {
+  if (origin && url.startsWith('/uploads/')) {
     return `${origin}${url}`;
   }
   return url;
