@@ -1,0 +1,20 @@
+# Dependencies & build outputs
+**/node_modules
+**/dist
+**/target
+
+# Version control & local secrets
+**/.git
+**/.env
+**/.env.local
+**/.env.prod
+*.log
+
+# Local runtime data
+backend/data
+backend/uploads
+
+# Local Docker Compose files
+docker-compose.yml
+docker-compose.prod.yml
+.env.prod.example
