@@ -16,6 +16,8 @@ import {
   FiCheckCircle,
   FiPackage,
   FiNavigation,
+  FiClock,
+  FiXCircle,
 } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import toast from 'react-hot-toast';
@@ -162,7 +164,18 @@ export const DeliveryBoyDashboard = () => {
   const activeOrders = orders.filter((o) =>
     ['PENDING_ACCEPTANCE', 'ASSIGNED', 'ON_DELIVERY'].includes(o.assignmentStatus)
   );
-  const completedOrders = orders.filter((o) => o.assignmentStatus === 'COMPLETED');
+  const completedOrders = orders.filter(
+    (o) => o.assignmentStatus === 'COMPLETED' && o.orderStatus === 'COMPLETED'
+  );
+  const cancelledOrders = orders.filter(
+    (o) =>
+      ['CANCELLED', 'REJECTED'].includes(o.assignmentStatus) ||
+      ['CANCELLED', 'REJECTED'].includes(o.orderStatus)
+  );
+  const totalDeliveredCount = Math.max(
+    profile?.completedDeliveriesCount ?? 0,
+    completedOrders.length
+  );
   const newOrdersCount = activeOrders.filter(
     (o) => !['PICKED_UP', 'OUT_FOR_DELIVERY'].includes(o.orderStatus)
   ).length;
@@ -244,8 +257,8 @@ export const DeliveryBoyDashboard = () => {
                 <span className="text-xl font-black text-blue-400">{activeOrders.length}</span>
               </div>
               <div className="text-center px-3 border-l border-gray-800">
-                <span className="block text-[10px] text-gray-400 font-bold uppercase">Completed</span>
-                <span className="text-xl font-black text-emerald-400">{profile.completedDeliveriesCount}</span>
+                <span className="block text-[10px] text-gray-400 font-bold uppercase">Delivered</span>
+                <span className="text-xl font-black text-emerald-400">{totalDeliveredCount}</span>
               </div>
               {['AVAILABLE', 'OFFLINE'].includes(profile.availabilityStatus) && (
                 <button
@@ -263,28 +276,82 @@ export const DeliveryBoyDashboard = () => {
           </div>
         )}
 
-        {/* Overview KPIs */}
+        {/* Delivery Statistics Summary Cards */}
         {profile && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3.5">
-              <span className="block text-[10px] text-gray-400 font-bold uppercase">Total Assigned</span>
-              <span className="text-xl font-black text-white">{orders.length}</span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="col-span-2 sm:col-span-1 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-emerald-300 font-bold uppercase tracking-wider">
+                  Total Delivered Orders
+                </span>
+                <FiCheckCircle className="text-emerald-400 text-base shrink-0" />
+              </div>
+              <div className="mt-2">
+                <span className="text-2xl font-black text-emerald-400">{totalDeliveredCount}</span>
+                <span className="block text-[11px] text-emerald-200/70 mt-0.5">
+                  Completed parcels
+                </span>
+              </div>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3.5">
-              <span className="block text-[10px] text-gray-400 font-bold uppercase">New Orders</span>
-              <span className="text-xl font-black text-amber-400">{newOrdersCount}</span>
+
+            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                  Total Assigned
+                </span>
+                <FiPackage className="text-gray-400 text-base shrink-0" />
+              </div>
+              <div className="mt-2">
+                <span className="text-2xl font-black text-white">{orders.length}</span>
+                <span className="block text-[11px] text-gray-500 mt-0.5">
+                  All assigned orders
+                </span>
+              </div>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3.5">
-              <span className="block text-[10px] text-gray-400 font-bold uppercase">Active Deliveries</span>
-              <span className="text-xl font-black text-blue-400">{inTransitCount}</span>
+
+            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                  Pending Deliveries
+                </span>
+                <FiClock className="text-blue-400 text-base shrink-0" />
+              </div>
+              <div className="mt-2">
+                <span className="text-2xl font-black text-blue-400">{activeOrders.length}</span>
+                <span className="block text-[11px] text-gray-500 mt-0.5">
+                  {newOrdersCount} new • {inTransitCount} in transit
+                </span>
+              </div>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3.5">
-              <span className="block text-[10px] text-gray-400 font-bold uppercase">Completed</span>
-              <span className="text-xl font-black text-emerald-400">{profile.completedDeliveriesCount}</span>
+
+            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                  Today&apos;s Deliveries
+                </span>
+                <FiTruck className="text-purple-400 text-base shrink-0" />
+              </div>
+              <div className="mt-2">
+                <span className="text-2xl font-black text-purple-400">{todaysDeliveriesCount}</span>
+                <span className="block text-[11px] text-gray-500 mt-0.5">
+                  Delivered today
+                </span>
+              </div>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3.5 col-span-2 sm:col-span-1">
-              <span className="block text-[10px] text-gray-400 font-bold uppercase">Today&apos;s Deliveries</span>
-              <span className="text-xl font-black text-purple-400">{todaysDeliveriesCount}</span>
+
+            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                  Cancelled / Failed
+                </span>
+                <FiXCircle className="text-rose-400 text-base shrink-0" />
+              </div>
+              <div className="mt-2">
+                <span className="text-2xl font-black text-rose-400">{cancelledOrders.length}</span>
+                <span className="block text-[11px] text-gray-500 mt-0.5">
+                  Cancelled or declined
+                </span>
+              </div>
             </div>
           </div>
         )}
