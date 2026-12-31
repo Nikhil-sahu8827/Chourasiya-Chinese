@@ -41,6 +41,14 @@ public class DataInitializer implements CommandLineRunner {
         executeMigration("ALTER TABLE users ALTER COLUMN role SET DATA TYPE VARCHAR(30)");
         executeMigration("ALTER TABLE delivery_assignments ALTER COLUMN assignment_status SET DATA TYPE VARCHAR(25)");
         executeMigration("ALTER TABLE delivery_boys ALTER COLUMN availability_status SET DATA TYPE VARCHAR(25)");
+        executeMigration("ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS delivery_charge NUMERIC(10,2) NOT NULL DEFAULT 30.00");
+        executeMigration("ALTER TABLE orders ADD COLUMN IF NOT EXISTS item_subtotal NUMERIC(10,2)");
+        executeMigration("ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_amount NUMERIC(10,2) DEFAULT 0.00");
+        executeMigration("ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_charge NUMERIC(10,2) DEFAULT 0.00");
+        executeMigration("ALTER TABLE orders ADD COLUMN IF NOT EXISTS free_delivery_discount NUMERIC(10,2) DEFAULT 0.00");
+        executeMigration("ALTER TABLE orders ADD COLUMN IF NOT EXISTS applied_offer_id BIGINT");
+        executeMigration("ALTER TABLE orders ADD COLUMN IF NOT EXISTS applied_offer_title VARCHAR(150)");
+        executeMigration("ALTER TABLE orders ADD COLUMN IF NOT EXISTS applied_offer_details VARCHAR(300)");
 
         // Ensure default restaurant settings and 7-day schedule exist
         restaurantService.getOrCreateSetting();

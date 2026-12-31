@@ -35,7 +35,7 @@ public class RestaurantSetting {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal minimumOrderAmount = BigDecimal.valueOf(150);
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(precision = 10, scale = 2, columnDefinition = "numeric(10,2) default 30.00")
     private BigDecimal deliveryCharge = BigDecimal.valueOf(30);
 
     @Column(nullable = false)
