@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { PasswordInput } from '../components/PasswordInput';
 import { OtpVerificationCard } from '../components/OtpVerificationCard';
-import { FiUser, FiMail, FiPhone, FiArrowLeft, FiUserPlus, FiX } from 'react-icons/fi';
+import { FiUser, FiMail, FiPhone, FiUserPlus, FiX } from 'react-icons/fi';
 
 export const Register = () => {
   const { sendCustomerRegisterOtp, verifyCustomerRegisterOtp, resendOtp } = useAuth();
@@ -79,14 +79,6 @@ export const Register = () => {
         {/* Left Brand Showcase Panel */}
         <div className="lg:col-span-2 bg-gradient-to-br from-gray-900 via-gray-900 to-brand-900 text-white p-6 sm:p-8 flex flex-col justify-between">
           <div>
-            <Link
-              to="/auth"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-300 hover:text-white transition mb-6"
-            >
-              <FiArrowLeft />
-              <span>Back to Portal</span>
-            </Link>
-
             <div className="flex items-center gap-2.5 mb-3">
               <span className="text-2xl sm:text-3xl" aria-hidden="true">🍜</span>
               <span className="font-script text-2xl sm:text-3xl text-white">
