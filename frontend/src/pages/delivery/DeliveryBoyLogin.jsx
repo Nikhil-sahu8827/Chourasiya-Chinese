@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { PasswordInput } from '../../components/PasswordInput';
-import { FiTruck, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
+import { FiTruck, FiAlertCircle } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 
 export const DeliveryBoyLogin = () => {
@@ -38,14 +38,6 @@ export const DeliveryBoyLogin = () => {
   return (
     <div className="min-h-screen bg-gray-950 text-white flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
-        <Link
-          to="/auth"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-gray-400 hover:text-white transition"
-        >
-          <FiArrowLeft />
-          <span>Back to Portal Selection</span>
-        </Link>
-
         <div className="bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
           <div className="text-center space-y-2">
             <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-3xl mx-auto">
