@@ -6,10 +6,11 @@ import toast from 'react-hot-toast';
 
 const DeliveryContext = createContext(null);
 
-const STORAGE_KEY = 'chourasiya_delivery_location_v6';
+const STORAGE_KEY = 'chourasiya_delivery_location_v7';
 
 function readStoredLocation() {
   try {
+    sessionStorage.removeItem('chourasiya_delivery_location_v6');
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
