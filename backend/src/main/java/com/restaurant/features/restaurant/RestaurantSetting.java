@@ -35,6 +35,9 @@ public class RestaurantSetting {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal minimumOrderAmount = BigDecimal.valueOf(150);
 
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal deliveryCharge = BigDecimal.valueOf(30);
+
     @Column(nullable = false)
     private Double restaurantLatitude = 22.7676454;
 
@@ -147,5 +150,13 @@ public class RestaurantSetting {
 
     public void setOverrideExpiresAt(Instant overrideExpiresAt) {
         this.overrideExpiresAt = overrideExpiresAt;
+    }
+
+    public BigDecimal getDeliveryCharge() {
+        return deliveryCharge;
+    }
+
+    public void setDeliveryCharge(BigDecimal deliveryCharge) {
+        this.deliveryCharge = deliveryCharge;
     }
 }

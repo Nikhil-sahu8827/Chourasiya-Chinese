@@ -86,7 +86,7 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
               Delivery Location Verification ({radiusLabel} KM Radius)
             </h3>
             <p className="text-xs text-gray-600 mt-0.5">
-              Click <strong>My Current Location</strong> to verify delivery availability before ordering.
+              Click <strong>My Location</strong> to verify delivery availability before ordering.
             </p>
           </div>
         </div>
@@ -124,7 +124,7 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
               ) : coords ? (
                 `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
               ) : (
-                'My Current Location'
+                'My Location'
               )}
             </p>
           </div>
@@ -144,7 +144,7 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
                 ? 'Detecting...'
                 : checking
                 ? 'Checking...'
-                : 'My Current Location'}
+                : 'My Location'}
             </span>
           </button>
         </div>

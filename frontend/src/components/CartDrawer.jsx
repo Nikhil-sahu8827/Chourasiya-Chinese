@@ -4,10 +4,10 @@ import { useCart } from '../context/CartContext';
 import { useRestaurantStatus } from '../context/RestaurantStatusContext';
 import { useDelivery } from '../context/DeliveryContext';
 import { resolveMediaUrl } from '../api/axiosClient';
-import { FiX, FiTrash2, FiPlus, FiMinus, FiShoppingBag, FiArrowRight, FiAlertTriangle, FiCheckCircle, FiMapPin } from 'react-icons/fi';
+import { FiX, FiTrash2, FiPlus, FiMinus, FiShoppingBag, FiArrowRight, FiAlertTriangle, FiCheckCircle, FiMapPin, FiTag } from 'react-icons/fi';
 
 export const CartDrawer = ({ isOpen, onClose }) => {
-  const { items, updateQuantity, removeFromCart, clearCart, subtotal, cartCount } = useCart();
+  const { items, updateQuantity, removeFromCart, clearCart, subtotal, cartCount, offerEvaluation } = useCart();
   const { status } = useRestaurantStatus();
   const { eligibility, maxRadiusKm, homeDeliveryEnabled, isEligible, isOutOfRange } = useDelivery();
   const navigate = useNavigate();
@@ -166,23 +166,54 @@ export const CartDrawer = ({ isOpen, onClose }) => {
               ) : (
                 <div className="flex items-center space-x-1.5 text-[11px] text-gray-500 bg-white p-2 rounded-lg border border-gray-100">
                   <FiMapPin className="text-brand-600 shrink-0" />
-                  <span>Verify <strong>My Current Location</strong> at checkout ({radiusLabel} KM radius).</span>
+                  <span>Verify <strong>My Location</strong> at checkout ({radiusLabel} KM radius).</span>
+                </div>
+              )}
+
+              {/* Applied Offer / Upsell Hint */}
+              {offerEvaluation?.appliedOffer && (
+                <div className="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl flex items-start space-x-2 text-xs font-semibold text-emerald-800">
+                  <FiTag className="shrink-0 text-sm mt-0.5 text-emerald-600" />
+                  <span>Applied: {offerEvaluation.appliedOffer.title}</span>
+                </div>
+              )}
+              {offerEvaluation?.nextOfferHint && (
+                <div className="bg-amber-50 border border-amber-200 p-2 rounded-xl text-[11px] font-semibold text-amber-800">
+                  Add ₹{Number(offerEvaluation.nextOfferHint.amountNeeded).toFixed(2)} more for <strong>{offerEvaluation.nextOfferHint.title}</strong>!
                 </div>
               )}
 
               {/* Subtotal & Total */}
-              <div className="space-y-1.5 pt-1 text-sm">
+              <div className="space-y-1.5 pt-1 text-xs sm:text-sm">
                 <div className="flex justify-between text-gray-600">
-                  <span>Subtotal</span>
-                  <span className="font-semibold text-gray-900">₹{subtotal.toFixed(2)}</span>
+                  <span>Item Subtotal</span>
+                  <span className="font-semibold text-gray-900">₹{Number(offerEvaluation?.itemSubtotal ?? subtotal).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <span>Discount</span>
+                  <span className={`font-semibold ${offerEvaluation?.discountAmount > 0 ? 'text-emerald-600' : 'text-gray-500'}`}>
+                    {offerEvaluation?.discountAmount > 0
+                      ? `-₹${Number(offerEvaluation.discountAmount).toFixed(2)}`
+                      : '₹0.00'}
+                  </span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Delivery Charges</span>
-                  <span className="font-semibold text-emerald-600">FREE</span>
+                  <span className="font-semibold text-gray-900">
+                    ₹{Number(offerEvaluation?.deliveryCharge ?? 0).toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <span>Free Delivery Discount</span>
+                  <span className={`font-semibold ${offerEvaluation?.freeDeliveryDiscount > 0 ? 'text-emerald-600' : 'text-gray-500'}`}>
+                    {offerEvaluation?.freeDeliveryDiscount > 0
+                      ? `-₹${Number(offerEvaluation.freeDeliveryDiscount).toFixed(2)}`
+                      : '₹0.00'}
+                  </span>
                 </div>
                 <div className="flex justify-between text-base font-extrabold text-gray-900 pt-2 border-t border-gray-200">
-                  <span>Total Amount</span>
-                  <span className="text-brand-600">₹{subtotal.toFixed(2)}</span>
+                  <span>Final Payable Amount</span>
+                  <span className="text-brand-600">₹{Number(offerEvaluation?.finalPayableAmount ?? subtotal).toFixed(2)}</span>
                 </div>
               </div>
 

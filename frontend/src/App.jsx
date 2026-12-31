@@ -28,6 +28,7 @@ import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminOrders } from './pages/admin/AdminOrders';
 import { AdminDeliveryBoys } from './pages/admin/AdminDeliveryBoys';
 import { AdminMenu } from './pages/admin/AdminMenu';
+import { AdminOffers } from './pages/admin/AdminOffers';
 import { AdminSettings } from './pages/admin/AdminSettings';
 import { AdminMonitoring } from './pages/admin/AdminMonitoring';
 import { DeliveryBoyLogin } from './pages/delivery/DeliveryBoyLogin';
@@ -105,6 +106,7 @@ export const App = () => {
                 <Route path="/admin/orders" element={<AdminOrders />} />
                 <Route path="/admin/delivery-boys" element={<AdminDeliveryBoys />} />
                 <Route path="/admin/menu" element={<AdminMenu />} />
+                <Route path="/admin/offers" element={<AdminOffers />} />
                 <Route path="/admin/settings" element={<AdminSettings />} />
                 <Route path="/admin/monitoring" element={<AdminMonitoring />} />
               </Routes>

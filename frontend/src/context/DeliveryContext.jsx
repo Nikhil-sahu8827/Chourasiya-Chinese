@@ -35,7 +35,7 @@ function readStoredLocation() {
 
 export const formatDeliveryUnavailableMessage = (data) => {
   if (!data) {
-    return 'Unable to verify your delivery location. Please click "My Current Location" and try again.';
+    return 'Unable to verify your delivery location. Please click "My Location" and try again.';
   }
   if (data.homeDeliveryEnabled === false) {
     return data.message || 'Home delivery is currently paused by Chourasiya Chinese. Please try again later.';
@@ -260,7 +260,7 @@ export const DeliveryProvider = ({ children }) => {
           setLocating(false);
           let msg = 'Unable to fetch your current location. Please enable GPS/location services and try again.';
           if (geoErr.code === geoErr.PERMISSION_DENIED) {
-            msg = 'Location permission denied. Please allow location access in your browser settings and click "My Current Location" again.';
+            msg = 'Location permission denied. Please allow location access in your browser settings and click "My Location" again.';
           } else if (geoErr.code === geoErr.POSITION_UNAVAILABLE) {
             msg = 'GPS location is currently unavailable. Please ensure location services are turned on.';
           } else if (geoErr.code === geoErr.TIMEOUT) {

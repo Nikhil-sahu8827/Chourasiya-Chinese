@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { menuApi } from '../api/menuApi';
 import { useRestaurantStatus } from '../context/RestaurantStatusContext';
 import { MenuCard } from '../components/MenuCard';
+import { ActiveOffersSection } from '../components/ActiveOffersSection';
 import { FiArrowRight, FiClock, FiMapPin, FiTruck, FiShield, FiHeart, FiPhone } from 'react-icons/fi';
 
 export const Home = () => {
@@ -117,6 +118,9 @@ export const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* Active Offers & Free Delivery */}
+      <ActiveOffersSection />
 
       {/* Categories Bar */}
       <section className="page-container !py-0">

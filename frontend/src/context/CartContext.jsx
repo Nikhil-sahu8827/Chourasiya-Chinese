@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import toast from 'react-hot-toast';
+import { offerApi } from '../api/offerApi';
+import { evaluateBestOffer } from '../utils/offerEvaluator';
 
 const CartContext = createContext(null);
 
@@ -12,6 +14,27 @@ export const CartProvider = ({ children }) => {
       return [];
     }
   });
+  const [activeOffers, setActiveOffers] = useState([]);
+  const [baseDeliveryCharge, setBaseDeliveryCharge] = useState(30);
+  const [offersLoading, setOffersLoading] = useState(true);
+
+  const refreshOffers = useCallback(async () => {
+    try {
+      const res = await offerApi.getActiveOffers();
+      setActiveOffers(Array.isArray(res.data?.offers) ? res.data.offers : []);
+      if (res.data?.baseDeliveryCharge != null) {
+        setBaseDeliveryCharge(Number(res.data.baseDeliveryCharge));
+      }
+    } catch {
+      // Non-blocking fallback
+    } finally {
+      setOffersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshOffers();
+  }, [refreshOffers]);
 
   useEffect(() => {
     localStorage.setItem('cart_items', JSON.stringify(items));
@@ -65,6 +88,11 @@ export const CartProvider = ({ children }) => {
     0
   );
 
+  const offerEvaluation = useMemo(
+    () => evaluateBestOffer(subtotal, baseDeliveryCharge, activeOffers),
+    [subtotal, baseDeliveryCharge, activeOffers]
+  );
+
   return (
     <CartContext.Provider
       value={{
@@ -75,6 +103,11 @@ export const CartProvider = ({ children }) => {
         clearCart,
         cartCount,
         subtotal,
+        activeOffers,
+        baseDeliveryCharge,
+        offersLoading,
+        refreshOffers,
+        offerEvaluation,
       }}
     >
       {children}

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { menuApi } from '../api/menuApi';
 import { MenuCard } from '../components/MenuCard';
 import { DeliveryZoneBanner } from '../components/DeliveryZoneBanner';
+import { ActiveOffersSection } from '../components/ActiveOffersSection';
 import { FiSearch, FiFilter, FiCheck } from 'react-icons/fi';
 
 export const Menu = () => {
@@ -96,6 +97,9 @@ export const Menu = () => {
 
       {/* Delivery Availability Banner */}
       <DeliveryZoneBanner compact />
+
+      {/* Active Offers Banner */}
+      <ActiveOffersSection compact />
 
       {/* Filter Row: Veg/Non-Veg & Categories */}
       <div className="space-y-4">

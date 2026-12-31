@@ -1,5 +1,6 @@
 package com.restaurant.config;
 
+import com.restaurant.features.offers.OfferService;
 import com.restaurant.features.restaurant.RestaurantService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,15 +15,18 @@ public class DataInitializer implements CommandLineRunner {
 
     private final RestaurantService restaurantService;
     private final ChourasiyaMenuSeeder chourasiyaMenuSeeder;
+    private final OfferService offerService;
     private final JdbcTemplate jdbcTemplate;
 
     public DataInitializer(
             RestaurantService restaurantService,
             ChourasiyaMenuSeeder chourasiyaMenuSeeder,
+            OfferService offerService,
             JdbcTemplate jdbcTemplate
     ) {
         this.restaurantService = restaurantService;
         this.chourasiyaMenuSeeder = chourasiyaMenuSeeder;
+        this.offerService = offerService;
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -41,6 +45,9 @@ public class DataInitializer implements CommandLineRunner {
         // Ensure default restaurant settings and 7-day schedule exist
         restaurantService.getOrCreateSetting();
         restaurantService.ensureDefaultSchedules();
+
+        // Seed default automatic order-based offers if none exist
+        offerService.seedDefaultOffersIfEmpty();
 
         // Seed all 25 Chourasiya menu categories & items idempotently
         chourasiyaMenuSeeder.seedFullMenu();

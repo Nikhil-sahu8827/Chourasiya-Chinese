@@ -34,7 +34,7 @@ export const RouteMap = ({
   destinationLat,
   destinationLng,
   destinationAddress,
-  destinationLabel = 'My Current Location',
+  destinationLabel = 'My Location',
   distanceKm,
   durationText,
   routeCoordinates,

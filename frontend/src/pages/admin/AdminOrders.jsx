@@ -442,8 +442,35 @@ export const AdminOrders = () => {
                 ))}
               </div>
 
+              <div className="pt-2 border-t border-gray-100 space-y-1 text-xs">
+                <div className="flex justify-between text-gray-600">
+                  <span>Item Subtotal</span>
+                  <span className="font-semibold text-gray-900">
+                    ₹{Number(selectedOrder.itemSubtotal ?? selectedOrder.totalAmount).toFixed(2)}
+                  </span>
+                </div>
+                {Number(selectedOrder.discountAmount || 0) > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Discount {selectedOrder.appliedOfferTitle ? `(${selectedOrder.appliedOfferTitle})` : ''}</span>
+                    <span className="font-bold">-₹{Number(selectedOrder.discountAmount).toFixed(2)}</span>
+                  </div>
+                )}
+                {Number(selectedOrder.deliveryCharge || 0) > 0 && (
+                  <div className="flex justify-between text-gray-600">
+                    <span>Delivery Charges</span>
+                    <span className="font-semibold text-gray-900">₹{Number(selectedOrder.deliveryCharge).toFixed(2)}</span>
+                  </div>
+                )}
+                {Number(selectedOrder.freeDeliveryDiscount || 0) > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Free Delivery Discount</span>
+                    <span className="font-bold">-₹{Number(selectedOrder.freeDeliveryDiscount).toFixed(2)}</span>
+                  </div>
+                )}
+              </div>
+
               <div className="flex justify-between text-sm font-black pt-2 border-t border-gray-200">
-                <span>Total Amount (COD):</span>
+                <span>Final Payable Amount (COD):</span>
                 <span className="text-brand-600">₹{Number(selectedOrder.totalAmount).toFixed(2)}</span>
               </div>
             </div>

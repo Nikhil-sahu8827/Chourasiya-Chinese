@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/menu/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/restaurant/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/offers/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/delivery/check-eligibility").permitAll()
                         .requestMatchers("/api/orders/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()

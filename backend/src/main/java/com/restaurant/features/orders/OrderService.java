@@ -12,6 +12,8 @@ import com.restaurant.features.deliveryboy.DeliveryBoy;
 import com.restaurant.features.deliveryboy.DeliveryBoyService;
 import com.restaurant.features.menu.FoodItem;
 import com.restaurant.features.menu.FoodItemRepository;
+import com.restaurant.features.offers.OfferService;
+import com.restaurant.features.offers.dto.OfferDtos.OfferEvaluationDto;
 import com.restaurant.features.orders.dto.OrderDtos.*;
 import com.restaurant.features.restaurant.RestaurantService;
 import com.restaurant.features.restaurant.dto.RestaurantDtos.RestaurantStatusDto;
@@ -58,6 +60,7 @@ public class OrderService {
     private final DeliveryEligibilityService deliveryEligibilityService;
     private final CustomerAddressService customerAddressService;
     private final DeliveryBoyService deliveryBoyService;
+    private final OfferService offerService;
     private final SimpMessagingTemplate messagingTemplate;
     private final int retentionDays;
     private final int expirationHours;
@@ -70,6 +73,7 @@ public class OrderService {
             DeliveryEligibilityService deliveryEligibilityService,
             CustomerAddressService customerAddressService,
             DeliveryBoyService deliveryBoyService,
+            OfferService offerService,
             SimpMessagingTemplate messagingTemplate,
             @Value("${app.monitoring.retention-days:30}") int retentionDays,
             @Value("${app.monitoring.order-expiration-hours:12}") int expirationHours
@@ -81,6 +85,7 @@ public class OrderService {
         this.deliveryEligibilityService = deliveryEligibilityService;
         this.customerAddressService = customerAddressService;
         this.deliveryBoyService = deliveryBoyService;
+        this.offerService = offerService;
         this.messagingTemplate = messagingTemplate;
         this.retentionDays = retentionDays;
         this.expirationHours = expirationHours;
@@ -165,7 +170,16 @@ public class OrderService {
             );
         }
 
-        order.setTotalAmount(total.setScale(2, RoundingMode.HALF_UP));
+        OfferEvaluationDto offerEval = offerService.evaluateBestOffer(total);
+        order.setItemSubtotal(offerEval.itemSubtotal());
+        order.setDiscountAmount(offerEval.discountAmount());
+        order.setDeliveryCharge(offerEval.deliveryCharge());
+        order.setFreeDeliveryDiscount(offerEval.freeDeliveryDiscount());
+        order.setAppliedOfferId(offerEval.appliedOfferId());
+        order.setAppliedOfferTitle(offerEval.appliedOfferTitle());
+        order.setAppliedOfferDetails(offerEval.appliedOfferDetails());
+        order.setTotalAmount(offerEval.finalPayableAmount());
+
         Order saved = orderRepository.save(order);
         OrderDto dto = toEnrichedOrderDto(saved, null);
 

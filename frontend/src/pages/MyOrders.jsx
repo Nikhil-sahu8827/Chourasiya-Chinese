@@ -329,12 +329,24 @@ export const MyOrders = () => {
                 </div>
 
                 {/* Address & Total */}
-                <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                  <div className="text-gray-500 max-w-sm">
-                    <span className="font-semibold text-gray-700">Delivery To:</span> {order.deliveryAddress}
+                <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-xs">
+                  <div className="text-gray-500 max-w-sm space-y-1">
+                    <div>
+                      <span className="font-semibold text-gray-700">Delivery To:</span> {order.deliveryAddress}
+                    </div>
+                    {order.appliedOfferTitle && (
+                      <div className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md text-[11px] font-bold">
+                        Offer: {order.appliedOfferTitle}
+                      </div>
+                    )}
                   </div>
-                  <div className="text-right">
-                    <span className="text-gray-500 text-[11px] block">Total Amount:</span>
+                  <div className="text-right space-y-0.5">
+                    {(Number(order.discountAmount || 0) > 0 || Number(order.freeDeliveryDiscount || 0) > 0) && (
+                      <div className="text-[11px] text-emerald-700 font-semibold">
+                        Saved ₹{(Number(order.discountAmount || 0) + Number(order.freeDeliveryDiscount || 0)).toFixed(2)}
+                      </div>
+                    )}
+                    <span className="text-gray-500 text-[11px] block">Final Payable Amount:</span>
                     <span className="text-lg font-black text-brand-600">₹{Number(order.totalAmount).toFixed(2)}</span>
                   </div>
                 </div>

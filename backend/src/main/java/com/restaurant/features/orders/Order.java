@@ -64,6 +64,26 @@ public class Order {
     @Column(length = 500)
     private String deliveryInstructions;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal itemSubtotal;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal deliveryCharge = BigDecimal.ZERO;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal freeDeliveryDiscount = BigDecimal.ZERO;
+
+    private Long appliedOfferId;
+
+    @Column(length = 150)
+    private String appliedOfferTitle;
+
+    @Column(length = 300)
+    private String appliedOfferDetails;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
@@ -209,6 +229,62 @@ public class Order {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public BigDecimal getItemSubtotal() {
+        return itemSubtotal;
+    }
+
+    public void setItemSubtotal(BigDecimal itemSubtotal) {
+        this.itemSubtotal = itemSubtotal;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public BigDecimal getDeliveryCharge() {
+        return deliveryCharge;
+    }
+
+    public void setDeliveryCharge(BigDecimal deliveryCharge) {
+        this.deliveryCharge = deliveryCharge;
+    }
+
+    public BigDecimal getFreeDeliveryDiscount() {
+        return freeDeliveryDiscount;
+    }
+
+    public void setFreeDeliveryDiscount(BigDecimal freeDeliveryDiscount) {
+        this.freeDeliveryDiscount = freeDeliveryDiscount;
+    }
+
+    public Long getAppliedOfferId() {
+        return appliedOfferId;
+    }
+
+    public void setAppliedOfferId(Long appliedOfferId) {
+        this.appliedOfferId = appliedOfferId;
+    }
+
+    public String getAppliedOfferTitle() {
+        return appliedOfferTitle;
+    }
+
+    public void setAppliedOfferTitle(String appliedOfferTitle) {
+        this.appliedOfferTitle = appliedOfferTitle;
+    }
+
+    public String getAppliedOfferDetails() {
+        return appliedOfferDetails;
+    }
+
+    public void setAppliedOfferDetails(String appliedOfferDetails) {
+        this.appliedOfferDetails = appliedOfferDetails;
     }
 
     public String getPaymentMode() {

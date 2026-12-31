@@ -166,10 +166,10 @@ export const OrderSuccess = () => {
           {isConfirmed
             ? 'Your Order Has Been Confirmed! 🎉'
             : isTerminalNegative
-            ? 'Order Not Accepted'
-            : isWaitingForRider
-            ? 'Order Accepted — Assigning Delivery Boy...'
-            : 'Order Placed — Waiting for Acceptance...'}
+              ? 'Order Not Accepted'
+              : isWaitingForRider
+                ? 'Order Accepted — Assigning Delivery Boy...'
+                : 'Order Placed — Waiting for Acceptance...'}
         </h1>
         {isConfirmed && hasAssignedRider ? (
           <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-left max-w-lg mx-auto space-y-1.5 text-xs sm:text-sm text-emerald-950">
@@ -189,8 +189,8 @@ export const OrderSuccess = () => {
             {isTerminalNegative
               ? order.rejectionReason || 'Sorry, your order could not be fulfilled.'
               : isWaitingForRider
-              ? 'Your order has been accepted by the restaurant. We are assigning a delivery boy — you will receive confirmation once assigned.'
-              : 'Your order was sent to the kitchen. As soon as the restaurant accepts and assigns a delivery boy, you will receive confirmation here.'}
+                ? 'Your order has been accepted by the restaurant. We are assigning a delivery boy — you will receive confirmation once assigned.'
+                : 'Your order was sent to the kitchen. As soon as the restaurant accepts and assigns a delivery boy, you will receive confirmation here.'}
           </p>
         )}
         <p className="label-text text-gray-400">
@@ -324,8 +324,32 @@ export const OrderSuccess = () => {
             <span className="shrink-0">Delivery Destination</span>
             <span className="font-semibold text-gray-900 max-w-xs text-right break-words">{order.deliveryAddress}</span>
           </div>
+          <div className="pt-2 border-t border-gray-100 space-y-1.5">
+            <div className="flex justify-between text-gray-600">
+              <span>Item Subtotal</span>
+              <span className="font-semibold text-gray-900">₹{Number(order.itemSubtotal ?? order.totalAmount).toFixed(2)}</span>
+            </div>
+            {Number(order.discountAmount || 0) > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span>Discount {order.appliedOfferTitle ? `(${order.appliedOfferTitle})` : ''}</span>
+                <span className="font-bold">-₹{Number(order.discountAmount).toFixed(2)}</span>
+              </div>
+            )}
+            {Number(order.deliveryCharge || 0) > 0 && (
+              <div className="flex justify-between text-gray-600">
+                <span>Delivery Charges</span>
+                <span className="font-semibold text-gray-900">₹{Number(order.deliveryCharge).toFixed(2)}</span>
+              </div>
+            )}
+            {Number(order.freeDeliveryDiscount || 0) > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span>Free Delivery Discount</span>
+                <span className="font-bold">-₹{Number(order.freeDeliveryDiscount).toFixed(2)}</span>
+              </div>
+            )}
+          </div>
           <div className="flex justify-between text-base font-black text-gray-900 pt-3 border-t border-gray-200">
-            <span>Total Payable Amount</span>
+            <span>Final Payable Amount</span>
             <span className="text-brand-600">₹{Number(order.totalAmount).toFixed(2)}</span>
           </div>
         </div>
