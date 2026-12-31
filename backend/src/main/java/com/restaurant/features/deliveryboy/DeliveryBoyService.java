@@ -21,11 +21,21 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -1346,6 +1356,309 @@ public class DeliveryBoyService {
         } catch (Exception ignored) {
         }
     }
+
+    // -------------------------------------------------------------------------
+    // Admin: Delivery Boy Performance & Delivery Records
+    // -------------------------------------------------------------------------
+
+    @Transactional(readOnly = true)
+    public DeliveryBoyPerformanceSummaryDto getDeliveryBoyPerformanceSummary(
+            String range,
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+        DateWindow window = resolveDateWindow(range, startDate, endDate);
+        List<DeliveryBoy> allBoys = deliveryBoyRepository.findAllByOrderByCreatedAtDesc();
+        List<DeliveryAssignment> allAssignments = assignmentRepository.findAllWithOrderAndDeliveryBoy();
+
+        Map<Long, List<DeliveryAssignment>> assignmentsByBoy = new HashMap<>();
+        for (DeliveryAssignment a : allAssignments) {
+            if (a.getDeliveryBoy() != null && a.getOrder() != null) {
+                assignmentsByBoy.computeIfAbsent(a.getDeliveryBoy().getId(), k -> new ArrayList<>()).add(a);
+            }
+        }
+
+        List<DeliveryBoyPerformanceRowDto> rows = new ArrayList<>();
+        Set<Long> globalDeliveredOrderIds = new LinkedHashSet<>();
+        BigDecimal overallDeliveredAmount = BigDecimal.ZERO;
+        long overallAssignedOrders = 0;
+        long overallPendingOrders = 0;
+
+        for (DeliveryBoy boy : allBoys) {
+            List<DeliveryAssignment> boyAssignments = assignmentsByBoy.getOrDefault(boy.getId(), List.of());
+            BoyPerformanceStats stats = computeBoyStats(boyAssignments, window);
+
+            rows.add(new DeliveryBoyPerformanceRowDto(
+                    boy.getId(),
+                    boy.getName(),
+                    boy.getMobileNumber(),
+                    boy.isActive(),
+                    boy.getAvailabilityStatus(),
+                    stats.totalAssignedOrders,
+                    stats.deliveredByOrderId.size(),
+                    stats.pendingOrderIds.size(),
+                    stats.totalDeliveredAmount
+            ));
+
+            overallAssignedOrders += stats.totalAssignedOrders;
+            overallPendingOrders += stats.pendingOrderIds.size();
+
+            for (Map.Entry<Long, DeliveryAssignment> entry : stats.deliveredByOrderId.entrySet()) {
+                if (globalDeliveredOrderIds.add(entry.getKey())) {
+                    BigDecimal amt = entry.getValue().getOrder().getTotalAmount();
+                    if (amt != null) {
+                        overallDeliveredAmount = overallDeliveredAmount.add(amt);
+                    }
+                }
+            }
+        }
+
+        rows.sort(Comparator
+                .comparing(DeliveryBoyPerformanceRowDto::totalDeliveredAmount, Comparator.reverseOrder())
+                .thenComparing(DeliveryBoyPerformanceRowDto::deliveredOrders, Comparator.reverseOrder())
+                .thenComparing(DeliveryBoyPerformanceRowDto::name, String.CASE_INSENSITIVE_ORDER));
+
+        return new DeliveryBoyPerformanceSummaryDto(
+                window.normalizedRange,
+                window.startDateStr,
+                window.endDateStr,
+                overallAssignedOrders,
+                globalDeliveredOrderIds.size(),
+                overallPendingOrders,
+                overallDeliveredAmount,
+                rows
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public DeliveryBoyRecordsResponseDto getDeliveryBoyRecords(
+            Long deliveryBoyId,
+            String range,
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+        DeliveryBoy boy = deliveryBoyRepository.findById(deliveryBoyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Delivery boy not found."));
+
+        DateWindow window = resolveDateWindow(range, startDate, endDate);
+        List<DeliveryAssignment> boyAssignments = assignmentRepository.findByDeliveryBoyIdWithOrder(deliveryBoyId);
+        BoyPerformanceStats stats = computeBoyStats(boyAssignments, window);
+
+        DeliveryBoyPerformanceRowDto summary = new DeliveryBoyPerformanceRowDto(
+                boy.getId(),
+                boy.getName(),
+                boy.getMobileNumber(),
+                boy.isActive(),
+                boy.getAvailabilityStatus(),
+                stats.totalAssignedOrders,
+                stats.deliveredByOrderId.size(),
+                stats.pendingOrderIds.size(),
+                stats.totalDeliveredAmount
+        );
+
+        // Deduplicate records by orderId, keeping the most relevant assignment for that order
+        Map<Long, DeliveryAssignment> bestAssignmentByOrderId = new LinkedHashMap<>();
+        for (DeliveryAssignment a : boyAssignments) {
+            Order order = a.getOrder();
+            if (order == null) continue;
+
+            boolean isDelivered = isSuccessfullyDelivered(a);
+            Instant relevantTime = isDelivered
+                    ? (a.getCompletedAt() != null ? a.getCompletedAt() : order.getUpdatedAt())
+                    : a.getAssignedAt();
+
+            if (!window.contains(relevantTime)) {
+                continue;
+            }
+
+            DeliveryAssignment existing = bestAssignmentByOrderId.get(order.getId());
+            if (existing == null || assignmentPriority(a) > assignmentPriority(existing)) {
+                bestAssignmentByOrderId.put(order.getId(), a);
+            }
+        }
+
+        List<DeliveryRecordItemDto> records = bestAssignmentByOrderId.values().stream()
+                .map(a -> {
+                    Order o = a.getOrder();
+                    boolean delivered = isSuccessfullyDelivered(a);
+                    Instant deliveryDateTime = delivered
+                            ? (a.getCompletedAt() != null ? a.getCompletedAt() : o.getUpdatedAt())
+                            : a.getAssignedAt();
+                    return new DeliveryRecordItemDto(
+                            o.getId(),
+                            o.getOrderNumber(),
+                            o.getCustomerName(),
+                            o.getCustomerMobile(),
+                            deliveryDateTime,
+                            a.getAssignedAt(),
+                            a.getCompletedAt(),
+                            o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO,
+                            o.getOrderStatus(),
+                            a.getAssignmentStatus(),
+                            resolveDeliveryStatusLabel(o.getOrderStatus(), a.getAssignmentStatus())
+                    );
+                })
+                .sorted(Comparator.comparing(
+                        DeliveryRecordItemDto::deliveryDateTime,
+                        Comparator.nullsLast(Comparator.reverseOrder())
+                ))
+                .toList();
+
+        return new DeliveryBoyRecordsResponseDto(
+                summary,
+                window.normalizedRange,
+                window.startDateStr,
+                window.endDateStr,
+                records
+        );
+    }
+
+    private BoyPerformanceStats computeBoyStats(List<DeliveryAssignment> assignments, DateWindow window) {
+        Map<Long, DeliveryAssignment> deliveredByOrderId = new LinkedHashMap<>();
+        Set<Long> pendingOrderIds = new LinkedHashSet<>();
+        Set<Long> assignedOrderIds = new LinkedHashSet<>();
+
+        for (DeliveryAssignment a : assignments) {
+            Order o = a.getOrder();
+            if (o == null) continue;
+
+            if (isSuccessfullyDelivered(a)) {
+                Instant completedTs = a.getCompletedAt() != null ? a.getCompletedAt() : o.getUpdatedAt();
+                if (window.contains(completedTs)) {
+                    deliveredByOrderId.putIfAbsent(o.getId(), a);
+                    assignedOrderIds.add(o.getId());
+                }
+            } else if (isPendingDelivery(a)) {
+                if (window.contains(a.getAssignedAt())) {
+                    pendingOrderIds.add(o.getId());
+                    assignedOrderIds.add(o.getId());
+                }
+            } else {
+                if (window.contains(a.getAssignedAt())) {
+                    assignedOrderIds.add(o.getId());
+                }
+            }
+        }
+
+        // Ensure an order that is delivered is never also counted as pending
+        pendingOrderIds.removeAll(deliveredByOrderId.keySet());
+
+        BigDecimal totalDeliveredAmount = deliveredByOrderId.values().stream()
+                .map(a -> a.getOrder().getTotalAmount() != null ? a.getOrder().getTotalAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new BoyPerformanceStats(assignedOrderIds.size(), deliveredByOrderId, pendingOrderIds, totalDeliveredAmount);
+    }
+
+    private boolean isSuccessfullyDelivered(DeliveryAssignment a) {
+        return a.getAssignmentStatus() == AssignmentStatus.COMPLETED
+                && a.getOrder() != null
+                && a.getOrder().getOrderStatus() == OrderStatus.COMPLETED;
+    }
+
+    private boolean isPendingDelivery(DeliveryAssignment a) {
+        if (!ACTIVE_ASSIGNMENT_STATUSES.contains(a.getAssignmentStatus()) || a.getOrder() == null) {
+            return false;
+        }
+        OrderStatus s = a.getOrder().getOrderStatus();
+        return s != OrderStatus.COMPLETED && s != OrderStatus.REJECTED && s != OrderStatus.CANCELLED;
+    }
+
+    private int assignmentPriority(DeliveryAssignment a) {
+        if (isSuccessfullyDelivered(a)) return 3;
+        if (isPendingDelivery(a)) return 2;
+        return 1;
+    }
+
+    private String resolveDeliveryStatusLabel(OrderStatus orderStatus, AssignmentStatus assignmentStatus) {
+        if (orderStatus == OrderStatus.COMPLETED && assignmentStatus == AssignmentStatus.COMPLETED) {
+            return "Delivered";
+        }
+        if (orderStatus == OrderStatus.REJECTED) return "Rejected";
+        if (orderStatus == OrderStatus.CANCELLED) return "Cancelled";
+        if (assignmentStatus == AssignmentStatus.REASSIGNED) return "Reassigned";
+        if (assignmentStatus == AssignmentStatus.REJECTED) return "Rider Rejected";
+        if (orderStatus == OrderStatus.OUT_FOR_DELIVERY) return "Out for Delivery";
+        if (orderStatus == OrderStatus.PICKED_UP) return "Picked Up";
+        if (assignmentStatus == AssignmentStatus.PENDING_ACCEPTANCE) return "Pending Acceptance";
+        if (assignmentStatus == AssignmentStatus.ON_DELIVERY) return "On Delivery";
+        if (assignmentStatus == AssignmentStatus.ASSIGNED) return "Assigned";
+        return orderStatus != null ? orderStatus.name().replace('_', ' ') : "Unknown";
+    }
+
+    private DateWindow resolveDateWindow(String range, LocalDate startDate, LocalDate endDate) {
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
+        LocalDate today = LocalDate.now(zone);
+        String normalized = range == null ? "TODAY" : range.trim().toUpperCase();
+
+        LocalDate effectiveStart;
+        LocalDate effectiveEnd;
+
+        switch (normalized) {
+            case "ALL":
+                return new DateWindow("ALL", null, null, null, null);
+            case "YESTERDAY":
+                effectiveStart = today.minusDays(1);
+                effectiveEnd = today.minusDays(1);
+                break;
+            case "THIS_WEEK":
+                effectiveStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                effectiveEnd = today;
+                break;
+            case "THIS_MONTH":
+                effectiveStart = today.withDayOfMonth(1);
+                effectiveEnd = today;
+                break;
+            case "CUSTOM":
+                if (startDate == null || endDate == null) {
+                    throw new BadRequestException("Start date and end date are required for custom date range.");
+                }
+                if (endDate.isBefore(startDate)) {
+                    throw new BadRequestException("End date cannot be before start date.");
+                }
+                effectiveStart = startDate;
+                effectiveEnd = endDate;
+                break;
+            case "TODAY":
+            default:
+                normalized = "TODAY";
+                effectiveStart = today;
+                effectiveEnd = today;
+                break;
+        }
+
+        Instant startInstant = effectiveStart.atStartOfDay(zone).toInstant();
+        Instant endInstant = effectiveEnd.plusDays(1).atStartOfDay(zone).toInstant();
+        return new DateWindow(
+                normalized,
+                startInstant,
+                endInstant,
+                effectiveStart.toString(),
+                effectiveEnd.toString()
+        );
+    }
+
+    private record DateWindow(
+            String normalizedRange,
+            Instant start,
+            Instant end,
+            String startDateStr,
+            String endDateStr
+    ) {
+        boolean contains(Instant ts) {
+            if (start == null && end == null) {
+                return true;
+            }
+            return ts != null && !ts.isBefore(start) && ts.isBefore(end);
+        }
+    }
+
+    private record BoyPerformanceStats(
+            long totalAssignedOrders,
+            Map<Long, DeliveryAssignment> deliveredByOrderId,
+            Set<Long> pendingOrderIds,
+            BigDecimal totalDeliveredAmount
+    ) {}
 
     private String normalizeOptionalEmail(String email) {
         if (email == null || email.trim().isEmpty()) {

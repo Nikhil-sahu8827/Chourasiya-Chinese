@@ -385,4 +385,49 @@ public final class DeliveryBoyDtos {
             );
         }
     }
+
+    public record DeliveryBoyPerformanceRowDto(
+            Long deliveryBoyId,
+            String name,
+            String mobileNumber,
+            boolean active,
+            AvailabilityStatus availabilityStatus,
+            long totalAssignedOrders,
+            long deliveredOrders,
+            long pendingOrders,
+            BigDecimal totalDeliveredAmount
+    ) {}
+
+    public record DeliveryBoyPerformanceSummaryDto(
+            String range,
+            String startDate,
+            String endDate,
+            long overallAssignedOrders,
+            long overallDeliveredOrders,
+            long overallPendingOrders,
+            BigDecimal overallDeliveredAmount,
+            List<DeliveryBoyPerformanceRowDto> deliveryBoys
+    ) {}
+
+    public record DeliveryRecordItemDto(
+            Long orderId,
+            String orderNumber,
+            String customerName,
+            String customerMobile,
+            Instant deliveryDateTime,
+            Instant assignedAt,
+            Instant completedAt,
+            BigDecimal orderAmount,
+            OrderStatus orderStatus,
+            AssignmentStatus assignmentStatus,
+            String deliveryStatusLabel
+    ) {}
+
+    public record DeliveryBoyRecordsResponseDto(
+            DeliveryBoyPerformanceRowDto summary,
+            String range,
+            String startDate,
+            String endDate,
+            List<DeliveryRecordItemDto> records
+    ) {}
 }

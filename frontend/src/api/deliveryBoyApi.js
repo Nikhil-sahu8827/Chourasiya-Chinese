@@ -6,6 +6,10 @@ export const deliveryBoyApi = {
   getAll: (availableOnly = false) =>
     axiosClient.get('/admin/delivery-boys', { params: { availableOnly } }),
   getById: (id) => axiosClient.get(`/admin/delivery-boys/${id}`),
+  getPerformanceSummary: (params = {}) =>
+    axiosClient.get('/admin/delivery-boys/performance', { params }),
+  getDeliveryRecords: (id, params = {}) =>
+    axiosClient.get(`/admin/delivery-boys/${id}/delivery-records`, { params }),
   update: (id, data) => axiosClient.put(`/admin/delivery-boys/${id}`, data),
   updateStatus: (id, data) => axiosClient.patch(`/admin/delivery-boys/${id}/status`, data),
   remove: (id) => axiosClient.delete(`/admin/delivery-boys/${id}`),

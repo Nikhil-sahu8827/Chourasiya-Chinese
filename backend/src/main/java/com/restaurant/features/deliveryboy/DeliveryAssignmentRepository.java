@@ -61,5 +61,11 @@ public interface DeliveryAssignmentRepository extends JpaRepository<DeliveryAssi
 
     long countByDeliveryBoyId(Long deliveryBoyId);
 
+    @Query("SELECT a FROM DeliveryAssignment a JOIN FETCH a.order o JOIN FETCH a.deliveryBoy d ORDER BY a.assignedAt DESC")
+    List<DeliveryAssignment> findAllWithOrderAndDeliveryBoy();
+
+    @Query("SELECT a FROM DeliveryAssignment a JOIN FETCH a.order o JOIN FETCH a.deliveryBoy d WHERE d.id = :deliveryBoyId ORDER BY a.assignedAt DESC")
+    List<DeliveryAssignment> findByDeliveryBoyIdWithOrder(@Param("deliveryBoyId") Long deliveryBoyId);
+
     void deleteByOrderId(Long orderId);
 }

@@ -10,6 +10,7 @@ import { useAudioAlert } from '../../hooks/useAudioAlert';
 import { OrderStatusBadge } from '../../components/OrderStatusBadge';
 import { AdminOrderCard } from '../../components/AdminOrderCard';
 import { CancelOrderReasonModal } from '../../components/CancelOrderReasonModal';
+import { DeliveryBoyPerformanceSection } from '../../components/DeliveryBoyPerformanceSection';
 import { filterActiveNonExpiredOrders } from '../../utils/orderExpiration';
 import {
   FiShoppingBag,
@@ -40,6 +41,7 @@ export const AdminDashboard = () => {
   const [rejectModalTarget, setRejectModalTarget] = useState(null); // { orderId, orderNumber }
   const [rejectModalLoading, setRejectModalLoading] = useState(false);
   const [togglingRestaurant, setTogglingRestaurant] = useState(false);
+  const [performanceRefreshSignal, setPerformanceRefreshSignal] = useState(0);
   const { status, applySettingsSnapshot, refreshStatus } = useRestaurantStatus();
   const { playNotificationSound, stopContinuousRing } = useAudioAlert();
   const wsRefreshTimerRef = useRef(null);
@@ -85,6 +87,7 @@ export const AdminDashboard = () => {
       ]);
       setStats(statsRes.data);
       setRecentOrders(filterActiveNonExpiredOrders(ordersRes.data.content || []));
+      setPerformanceRefreshSignal((prev) => prev + 1);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -447,6 +450,9 @@ export const AdminDashboard = () => {
           )}
         </div>
       </div>
+
+      {/* Delivery Boy Performance & Delivery Records */}
+      <DeliveryBoyPerformanceSection refreshSignal={performanceRefreshSignal} />
 
       {/* Order Detail Modal */}
       {activeOrderModal && (

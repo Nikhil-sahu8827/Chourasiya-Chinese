@@ -7,6 +7,7 @@ import com.restaurant.features.orders.OrderRepository;
 import com.restaurant.features.orders.OrderService;
 import com.restaurant.features.orders.dto.OrderDtos.OrderDto;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -56,6 +58,25 @@ public class AdminDeliveryBoyController {
             @RequestParam(required = false, defaultValue = "false") Boolean availableOnly
     ) {
         return ResponseEntity.ok(deliveryBoyService.getAllDeliveryBoys(availableOnly));
+    }
+
+    @GetMapping("/delivery-boys/performance")
+    public ResponseEntity<DeliveryBoyPerformanceSummaryDto> getDeliveryBoyPerformance(
+            @RequestParam(required = false, defaultValue = "TODAY") String range,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+        return ResponseEntity.ok(deliveryBoyService.getDeliveryBoyPerformanceSummary(range, startDate, endDate));
+    }
+
+    @GetMapping("/delivery-boys/{id}/delivery-records")
+    public ResponseEntity<DeliveryBoyRecordsResponseDto> getDeliveryBoyRecords(
+            @PathVariable Long id,
+            @RequestParam(required = false, defaultValue = "TODAY") String range,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+        return ResponseEntity.ok(deliveryBoyService.getDeliveryBoyRecords(id, range, startDate, endDate));
     }
 
     @GetMapping("/delivery-boys/{id}")
