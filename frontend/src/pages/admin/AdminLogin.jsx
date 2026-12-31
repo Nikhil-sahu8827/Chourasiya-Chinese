@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { PasswordInput } from '../../components/PasswordInput';
+import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 import { FiPhone, FiShield, FiArrowLeft, FiLogIn, FiUserPlus } from 'react-icons/fi';
 
 export const AdminLogin = () => {
@@ -14,6 +15,7 @@ export const AdminLogin = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -109,7 +111,7 @@ export const AdminLogin = () => {
             dark={true}
           />
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <label className="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-gray-300">
               <input
                 type="checkbox"
@@ -119,6 +121,14 @@ export const AdminLogin = () => {
               />
               <span>Remember me</span>
             </label>
+
+            <button
+              type="button"
+              onClick={() => setForgotOpen(true)}
+              className="text-sm font-semibold text-amber-400 hover:text-amber-300 transition"
+            >
+              Forgot password?
+            </button>
           </div>
 
           <button
@@ -149,6 +159,14 @@ export const AdminLogin = () => {
           </div>
         )}
       </div>
+
+      <ForgotPasswordModal
+        isOpen={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        initialEmail={identifier.includes('@') ? identifier : ''}
+        onSuccess={(resetEmail) => setIdentifier(resetEmail)}
+        dark={true}
+      />
     </div>
   );
 };

@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { PasswordInput } from '../components/PasswordInput';
+import { OtpVerificationCard } from '../components/OtpVerificationCard';
 import { FiUser, FiMail, FiPhone, FiArrowLeft, FiUserPlus, FiX } from 'react-icons/fi';
 
 export const Register = () => {
-  const { registerCustomer } = useAuth();
+  const { sendCustomerRegisterOtp, verifyCustomerRegisterOtp, resendOtp } = useAuth();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
@@ -18,9 +19,12 @@ export const Register = () => {
   const [termsOpen, setTermsOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpMeta, setOtpMeta] = useState({ cooldown: 60, expiry: 300 });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
 
     if (password !== confirmPassword) {
@@ -34,14 +38,29 @@ export const Register = () => {
 
     setSubmitting(true);
     try {
-      await registerCustomer({ fullName, email, mobileNumber, password });
-      toast.success('Customer account created! Welcome to Chourasiya Chinese 🍜');
-      navigate('/menu');
+      const res = await sendCustomerRegisterOtp({ fullName, email, mobileNumber, password });
+      setEmail(res?.email || email.trim().toLowerCase());
+      setOtpMeta({
+        cooldown: res?.resendCooldownSeconds ?? 60,
+        expiry: res?.expiresInSeconds ?? 300,
+      });
+      toast.success(res?.message || '6-digit verification OTP sent to your email!');
+      setOtpStep(true);
     } catch (err) {
-      setErrorMsg(err.message || 'Registration failed. Please check your details.');
+      setErrorMsg(err.message || 'Could not send verification OTP. Please check your details.');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleVerifyOtp = async (otp) => {
+    await verifyCustomerRegisterOtp({ email, otp });
+    toast.success('Email verified & customer account created! Welcome to Chourasiya Chinese 🍜');
+    navigate('/menu');
+  };
+
+  const handleResendOtp = async () => {
+    return await resendOtp({ email, purpose: 'CUSTOMER_REGISTER' });
   };
 
   return (
@@ -91,8 +110,22 @@ export const Register = () => {
           </div>
         </div>
 
-        {/* Right Customer Registration Form */}
+        {/* Right Customer Registration Form / OTP Step */}
         <div className="lg:col-span-3 p-6 sm:p-8 lg:p-10 bg-white">
+          {otpStep ? (
+            <OtpVerificationCard
+              email={email}
+              title="Verify Your Email"
+              subtitle="Enter the 6-digit OTP sent to your email to complete your customer registration."
+              initialCooldownSeconds={otpMeta.cooldown}
+              initialExpirySeconds={otpMeta.expiry}
+              onVerify={handleVerifyOtp}
+              onResend={handleResendOtp}
+              onBack={() => setOtpStep(false)}
+              backLabel="Edit registration details"
+            />
+          ) : (
+            <>
           <div className="mb-5">
             <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full mb-2">
               Customer Registration
@@ -220,7 +253,7 @@ export const Register = () => {
               className="btn-touch w-full rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-bold text-sm sm:text-base py-3.5 px-5 shadow-lg shadow-brand-500/25 gap-2 transition disabled:opacity-60"
             >
               <FiUserPlus className="text-lg" />
-              <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
+              <span>{submitting ? 'Sending Verification OTP...' : 'Continue & Verify Email'}</span>
             </button>
           </form>
 
@@ -233,6 +266,8 @@ export const Register = () => {
               Login here
             </Link>
           </div>
+            </>
+          )}
         </div>
       </div>
 

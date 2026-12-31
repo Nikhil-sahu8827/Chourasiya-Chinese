@@ -36,6 +36,9 @@ public class User {
     @Column(nullable = false, length = 30, columnDefinition = "VARCHAR(30)")
     private Role role;
 
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean emailVerified = true;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -92,6 +95,14 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
     }
 
     public Instant getCreatedAt() {

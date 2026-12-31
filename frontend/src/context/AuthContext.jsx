@@ -161,14 +161,26 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('chourasiya:auth-expired', onAuthExpired);
   }, []);
 
-  const registerCustomer = useCallback(
-    async ({ fullName, email, mobileNumber, password }) => {
+  const sendCustomerRegisterOtp = useCallback(async ({ fullName, email, mobileNumber, password }) => {
+    try {
+      const res = await authApi.sendCustomerRegisterOtp({
+        fullName: String(fullName || '').trim(),
+        email: String(email || '').trim().toLowerCase(),
+        mobileNumber: String(mobileNumber || '').trim(),
+        password,
+      });
+      return res.data;
+    } catch (err) {
+      throw new Error(extractApiErrorMessage(err, 'Could not send verification OTP. Please check your details.'));
+    }
+  }, []);
+
+  const verifyCustomerRegisterOtp = useCallback(
+    async ({ email, otp }) => {
       try {
-        const res = await authApi.registerCustomer({
-          fullName: String(fullName || '').trim(),
+        const res = await authApi.verifyCustomerRegisterOtp({
           email: String(email || '').trim().toLowerCase(),
-          mobileNumber: String(mobileNumber || '').trim(),
-          password,
+          otp: String(otp || '').trim(),
         });
         const { token, user: profile, adminRegistrationCompleted: completed } = res.data;
         if (typeof completed === 'boolean') {
@@ -180,7 +192,7 @@ export const AuthProvider = ({ children }) => {
         persistSession(profile, token, true);
         return profile;
       } catch (err) {
-        throw new Error(extractApiErrorMessage(err, 'Registration failed. Please check your details.'));
+        throw new Error(extractApiErrorMessage(err, 'OTP verification failed. Please check the code and try again.'));
       }
     },
     [persistSession]
@@ -215,26 +227,81 @@ export const AuthProvider = ({ children }) => {
     [persistSession]
   );
 
-  const resetCustomerPassword = useCallback(async ({ identifier, newPassword }) => {
+  const sendForgotPasswordOtp = useCallback(async ({ email }) => {
     try {
-      await authApi.forgotPassword({
-        identifier: String(identifier || '').trim(),
-        newPassword,
+      const res = await authApi.sendForgotPasswordOtp({
+        email: String(email || '').trim().toLowerCase(),
       });
-      return true;
+      return res.data;
+    } catch (err) {
+      throw new Error(extractApiErrorMessage(err, 'Could not send password reset OTP.'));
+    }
+  }, []);
+
+  const verifyForgotPasswordOtp = useCallback(async ({ email, otp }) => {
+    try {
+      const res = await authApi.verifyForgotPasswordOtp({
+        email: String(email || '').trim().toLowerCase(),
+        otp: String(otp || '').trim(),
+      });
+      return res.data;
+    } catch (err) {
+      throw new Error(extractApiErrorMessage(err, 'Invalid or expired OTP.'));
+    }
+  }, []);
+
+  const resetPasswordWithOtp = useCallback(async ({ email, resetToken, newPassword, confirmPassword }) => {
+    try {
+      const res = await authApi.resetPasswordWithOtp({
+        email: String(email || '').trim().toLowerCase(),
+        resetToken,
+        newPassword,
+        confirmPassword,
+      });
+      return res.data;
     } catch (err) {
       throw new Error(extractApiErrorMessage(err, 'Could not reset password.'));
     }
   }, []);
 
-  const registerAdmin = useCallback(
+  const resendOtp = useCallback(async ({ email, purpose }) => {
+    try {
+      const res = await authApi.resendOtp({
+        email: String(email || '').trim().toLowerCase(),
+        purpose,
+      });
+      return res.data;
+    } catch (err) {
+      throw new Error(extractApiErrorMessage(err, 'Could not resend OTP. Please wait and try again.'));
+    }
+  }, []);
+
+  const sendAdminRegisterOtp = useCallback(
     async ({ fullName, email, mobileNumber, password }) => {
       try {
-        const res = await authApi.registerAdmin({
+        const res = await authApi.sendAdminRegisterOtp({
           fullName: String(fullName || '').trim(),
           email: String(email || '').trim().toLowerCase(),
           mobileNumber: String(mobileNumber || '').trim(),
           password,
+        });
+        return res.data;
+      } catch (err) {
+        if (err?.response?.status === 409) {
+          await syncAdminStatus();
+        }
+        throw new Error(extractApiErrorMessage(err, 'Could not send admin verification OTP.'));
+      }
+    },
+    [syncAdminStatus]
+  );
+
+  const verifyAdminRegisterOtp = useCallback(
+    async ({ email, otp }) => {
+      try {
+        const res = await authApi.verifyAdminRegisterOtp({
+          email: String(email || '').trim().toLowerCase(),
+          otp: String(otp || '').trim(),
         });
         const { token, user: profile } = res.data;
         setAdminRegistrationCompleted(true);
@@ -245,7 +312,7 @@ export const AuthProvider = ({ children }) => {
         if (err?.response?.status === 409) {
           await syncAdminStatus();
         }
-        throw new Error(extractApiErrorMessage(err, 'Admin registration failed.'));
+        throw new Error(extractApiErrorMessage(err, 'Admin OTP verification failed.'));
       }
     },
     [persistSession, syncAdminStatus]
@@ -355,10 +422,15 @@ export const AuthProvider = ({ children }) => {
         isDeliveryBoy: user?.role === 'DELIVERY_BOY',
         adminRegistrationCompleted,
         syncAdminStatus,
-        registerCustomer,
+        sendCustomerRegisterOtp,
+        verifyCustomerRegisterOtp,
         loginCustomer,
-        resetCustomerPassword,
-        registerAdmin,
+        sendForgotPasswordOtp,
+        verifyForgotPasswordOtp,
+        resetPasswordWithOtp,
+        resendOtp,
+        sendAdminRegisterOtp,
+        verifyAdminRegisterOtp,
         loginAdmin,
         loginDeliveryBoy,
         logout,

@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { PasswordInput } from '../components/PasswordInput';
-import { FiMail, FiArrowLeft, FiLogIn, FiKey, FiX } from 'react-icons/fi';
+import { ForgotPasswordModal } from '../components/ForgotPasswordModal';
+import { FiMail, FiArrowLeft, FiLogIn } from 'react-icons/fi';
 
 export const CustomerLogin = () => {
-  const { loginCustomer, resetCustomerPassword, getRememberedCustomerIdentifier } = useAuth();
+  const { loginCustomer, getRememberedCustomerIdentifier } = useAuth();
   const navigate = useNavigate();
 
   const [identifier, setIdentifier] = useState(() => getRememberedCustomerIdentifier());
@@ -17,10 +18,6 @@ export const CustomerLogin = () => {
 
   // Forgot password modal state
   const [forgotOpen, setForgotOpen] = useState(false);
-  const [resetIdentifier, setResetIdentifier] = useState('');
-  const [resetNewPassword, setResetNewPassword] = useState('');
-  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
-  const [resetError, setResetError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,26 +31,6 @@ export const CustomerLogin = () => {
       setErrorMsg(err.message || 'Login failed. Please verify your credentials.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleResetPassword = async (e) => {
-    e.preventDefault();
-    setResetError('');
-    if (resetNewPassword !== resetConfirmPassword) {
-      setResetError('New password and confirm password do not match.');
-      return;
-    }
-    try {
-      await resetCustomerPassword({ identifier: resetIdentifier, newPassword: resetNewPassword });
-      toast.success('Password updated! You can now sign in.');
-      setIdentifier(resetIdentifier);
-      setForgotOpen(false);
-      setResetIdentifier('');
-      setResetNewPassword('');
-      setResetConfirmPassword('');
-    } catch (err) {
-      setResetError(err.message || 'Could not reset password.');
     }
   };
 
@@ -167,11 +144,7 @@ export const CustomerLogin = () => {
 
               <button
                 type="button"
-                onClick={() => {
-                  setResetIdentifier(identifier);
-                  setResetError('');
-                  setForgotOpen(true);
-                }}
+                onClick={() => setForgotOpen(true)}
                 className="text-sm font-semibold text-brand-600 hover:text-brand-700 transition"
               >
                 Forgot password?
@@ -200,88 +173,13 @@ export const CustomerLogin = () => {
         </div>
       </div>
 
-      {/* Forgot Password Modal */}
-      {forgotOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm px-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-gray-100 animate-slide-up">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2 text-gray-900 font-extrabold text-lg">
-                <FiKey className="text-brand-600" />
-                <h2>Reset Password</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setForgotOpen(false)}
-                aria-label="Close password reset modal"
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
-              >
-                <FiX className="text-xl" />
-              </button>
-            </div>
-
-            <p className="text-xs sm:text-sm text-gray-500 mb-4">
-              Enter your registered email or mobile number and choose a new password.
-            </p>
-
-            {resetError && (
-              <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700 font-medium">
-                {resetError}
-              </div>
-            )}
-
-            <form onSubmit={handleResetPassword} className="space-y-3.5">
-              <div>
-                <label htmlFor="reset-identifier" className="block label-text text-gray-700 mb-1">
-                  Registered Email or Mobile Number <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  id="reset-identifier"
-                  type="text"
-                  value={resetIdentifier}
-                  onChange={(e) => setResetIdentifier(e.target.value)}
-                  placeholder="you@example.com or 9876543210"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-                />
-              </div>
-
-              <PasswordInput
-                id="reset-new-password"
-                label="New Password"
-                value={resetNewPassword}
-                onChange={(e) => setResetNewPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                autoComplete="new-password"
-              />
-
-              <PasswordInput
-                id="reset-confirm-password"
-                label="Confirm New Password"
-                value={resetConfirmPassword}
-                onChange={(e) => setResetConfirmPassword(e.target.value)}
-                placeholder="Re-enter new password"
-                autoComplete="new-password"
-              />
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setForgotOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow transition"
-                >
-                  Update Password
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Forgot Password OTP Modal */}
+      <ForgotPasswordModal
+        isOpen={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        initialEmail={identifier.includes('@') ? identifier : ''}
+        onSuccess={(resetEmail) => setIdentifier(resetEmail)}
+      />
     </div>
   );
 };

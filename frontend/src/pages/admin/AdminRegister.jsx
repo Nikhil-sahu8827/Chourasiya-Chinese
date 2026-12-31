@@ -3,10 +3,11 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { PasswordInput } from '../../components/PasswordInput';
+import { OtpVerificationCard } from '../../components/OtpVerificationCard';
 import { FiUser, FiMail, FiPhone, FiArrowLeft, FiShield, FiUserPlus } from 'react-icons/fi';
 
 export const AdminRegister = () => {
-  const { registerAdmin, adminRegistrationCompleted } = useAuth();
+  const { sendAdminRegisterOtp, verifyAdminRegisterOtp, resendOtp, adminRegistrationCompleted } = useAuth();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
@@ -16,6 +17,8 @@ export const AdminRegister = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpMeta, setOtpMeta] = useState({ cooldown: 60, expiry: 300 });
 
   // One-time admin registration UI guard
   if (adminRegistrationCompleted) {
@@ -24,6 +27,7 @@ export const AdminRegister = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
 
     if (password !== confirmPassword) {
@@ -33,14 +37,29 @@ export const AdminRegister = () => {
 
     setSubmitting(true);
     try {
-      await registerAdmin({ fullName, email, mobileNumber, password });
-      toast.success('Admin account created! One-time setup complete.');
-      navigate('/admin', { replace: true });
+      const res = await sendAdminRegisterOtp({ fullName, email, mobileNumber, password });
+      setEmail(res?.email || email.trim().toLowerCase());
+      setOtpMeta({
+        cooldown: res?.resendCooldownSeconds ?? 60,
+        expiry: res?.expiresInSeconds ?? 300,
+      });
+      toast.success(res?.message || '6-digit admin verification OTP sent!');
+      setOtpStep(true);
     } catch (err) {
-      setErrorMsg(err.message || 'Admin registration failed.');
+      setErrorMsg(err.message || 'Could not send admin verification OTP.');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleVerifyOtp = async (otp) => {
+    await verifyAdminRegisterOtp({ email, otp });
+    toast.success('Admin email verified! One-time setup complete.');
+    navigate('/admin', { replace: true });
+  };
+
+  const handleResendOtp = async () => {
+    return await resendOtp({ email, purpose: 'ADMIN_REGISTER' });
   };
 
   return (
@@ -71,6 +90,21 @@ export const AdminRegister = () => {
           </span>
         </div>
 
+        {otpStep ? (
+          <OtpVerificationCard
+            email={email}
+            title="Verify Admin Email"
+            subtitle="Enter the 6-digit OTP sent to your email to complete one-time admin setup."
+            initialCooldownSeconds={otpMeta.cooldown}
+            initialExpirySeconds={otpMeta.expiry}
+            onVerify={handleVerifyOtp}
+            onResend={handleResendOtp}
+            onBack={() => setOtpStep(false)}
+            backLabel="Edit admin details"
+            dark={true}
+          />
+        ) : (
+          <>
         <div className="text-center mb-6">
           <p className="font-script text-xl text-brand-400 mb-0.5">Chourasiya Chinese 🍜</p>
           <h1 className="section-heading !text-white">Admin Registration</h1>
@@ -176,7 +210,7 @@ export const AdminRegister = () => {
             className="btn-touch w-full rounded-xl bg-gradient-to-r from-brand-500 to-amber-600 hover:from-brand-600 hover:to-amber-700 text-white font-bold text-sm sm:text-base py-3.5 px-5 shadow-lg shadow-brand-500/25 gap-2 transition disabled:opacity-60"
           >
             <FiUserPlus className="text-lg" />
-            <span>{submitting ? 'Creating Admin...' : 'Create Admin Account'}</span>
+            <span>{submitting ? 'Sending Verification OTP...' : 'Continue & Verify Email'}</span>
           </button>
         </form>
 
@@ -189,6 +223,8 @@ export const AdminRegister = () => {
             Go to Admin Login
           </Link>
         </div>
+          </>
+        )}
       </div>
     </div>
   );
