@@ -122,7 +122,7 @@ export const AdminRegister = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div>
             <label htmlFor="admin-reg-name" className="block label-text text-gray-300 mb-1.5">
               Admin Name <span className="text-rose-500">*</span>

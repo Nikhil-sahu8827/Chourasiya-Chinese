@@ -7,12 +7,12 @@ import { ForgotPasswordModal } from '../components/ForgotPasswordModal';
 import { FiMail, FiArrowLeft, FiLogIn } from 'react-icons/fi';
 
 export const CustomerLogin = () => {
-  const { loginCustomer, getRememberedCustomerIdentifier } = useAuth();
+  const { loginCustomer } = useAuth();
   const navigate = useNavigate();
 
-  const [identifier, setIdentifier] = useState(() => getRememberedCustomerIdentifier());
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(() => Boolean(getRememberedCustomerIdentifier()));
+  const [rememberMe, setRememberMe] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -102,7 +102,7 @@ export const CustomerLogin = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             <div>
               <label htmlFor="customer-identifier" className="block label-text text-gray-700 mb-1.5">
                 Email or Mobile Number <span className="text-rose-500">*</span>
@@ -111,11 +111,12 @@ export const CustomerLogin = () => {
                 <FiMail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-base pointer-events-none" />
                 <input
                   id="customer-identifier"
+                  name="customer-login-id"
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="you@example.com or 9876543210"
-                  autoComplete="username"
+                  autoComplete="off"
                   required
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/80 text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition"
                 />
@@ -128,7 +129,7 @@ export const CustomerLogin = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              autoComplete="current-password"
+              autoComplete="new-password"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">

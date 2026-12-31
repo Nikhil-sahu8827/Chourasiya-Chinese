@@ -6,12 +6,12 @@ import { FiTruck, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 
 export const DeliveryBoyLogin = () => {
-  const { loginDeliveryBoy, getRememberedDeliveryIdentifier } = useAuth();
+  const { loginDeliveryBoy } = useAuth();
   const navigate = useNavigate();
 
-  const [identifier, setIdentifier] = useState(() => getRememberedDeliveryIdentifier());
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(Boolean(getRememberedDeliveryIdentifier()));
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -64,32 +64,33 @@ export const DeliveryBoyLogin = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">
+              <label htmlFor="delivery-identifier" className="block text-xs font-bold text-gray-300 mb-1.5">
                 Mobile Number or Email
               </label>
               <input
+                id="delivery-identifier"
+                name="delivery-login-id"
                 type="text"
                 required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="10-digit mobile or email"
+                autoComplete="off"
                 className="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white placeholder-gray-500 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">
-                Password
-              </label>
-              <PasswordInput
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="!bg-gray-900 !border-gray-700 !text-white !placeholder-gray-500 focus:!border-emerald-500"
-              />
-            </div>
+            <PasswordInput
+              id="delivery-password"
+              label="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              autoComplete="new-password"
+              dark={true}
+            />
 
             <label className="flex items-center space-x-2 text-xs text-gray-400 cursor-pointer">
               <input

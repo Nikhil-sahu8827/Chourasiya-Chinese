@@ -145,7 +145,7 @@ export const Register = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             <div>
               <label htmlFor="reg-fullname" className="block label-text text-gray-700 mb-1.5">
                 Full Name <span className="text-rose-500">*</span>
