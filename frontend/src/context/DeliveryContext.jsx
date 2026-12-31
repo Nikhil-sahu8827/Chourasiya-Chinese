@@ -7,16 +7,11 @@ import toast from 'react-hot-toast';
 const DeliveryContext = createContext(null);
 
 const STORAGE_KEY = 'chourasiya_delivery_location_v6';
-const TEMP_CUSTOMER_LOCATION = {
-  latitude: 22.7615,
-  longitude: 75.8732,
-  address: 'Bapat Square, Sector A, Sukhliya, Indore, Madhya Pradesh 452010',
-};
 
 function readStoredLocation() {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return TEMP_CUSTOMER_LOCATION;
+    if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (
       parsed &&
@@ -30,7 +25,7 @@ function readStoredLocation() {
   } catch {
     // Ignore invalid storage
   }
-  return TEMP_CUSTOMER_LOCATION;
+  return null;
 }
 
 export const formatDeliveryUnavailableMessage = (data) => {
