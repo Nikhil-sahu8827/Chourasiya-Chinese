@@ -252,7 +252,7 @@ export const AdminOrderNotifier = () => {
     <>
       {/* Persistent Floating Ringing Banner on top of Admin Screen (FIFO Queue) */}
       {activeAlert && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-3xl bg-gradient-to-r from-rose-600 via-amber-600 to-rose-600 bg-[length:200%_auto] animate-gradient text-white p-4 sm:p-5 rounded-3xl shadow-2xl border-4 border-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-3xl max-h-[90vh] overflow-y-auto bg-gradient-to-r from-rose-600 via-amber-600 to-rose-600 bg-[length:200%_auto] animate-gradient text-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl shadow-2xl border-2 sm:border-4 border-white flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center space-x-3 text-center sm:text-left">
             <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0 animate-pulse">
               <FiBell className="text-2xl text-yellow-300 animate-wiggle" />
@@ -278,7 +278,7 @@ export const AdminOrderNotifier = () => {
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0 flex-wrap justify-center gap-y-2">
+          <div className="flex items-center shrink-0 flex-wrap justify-center gap-2">
             <button
               onClick={handleQuickAccept}
               disabled={Boolean(processingAction)}

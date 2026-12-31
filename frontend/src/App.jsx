@@ -96,10 +96,10 @@ export const App = () => {
       ) : isAdminWorkspace ? (
         // Protected Admin Console Layout
         <AdminRoute>
-          <div className="flex-1 flex flex-col md:flex-row relative">
+          <div className="flex-1 flex flex-col md:flex-row relative min-w-0 w-full">
             <AdminOrderNotifier />
             <AdminSidebar />
-            <main className="flex-1 overflow-y-auto bg-gray-50 min-h-screen">
+            <main className="flex-1 min-w-0 w-full overflow-y-auto bg-gray-50 md:min-h-screen">
               <Routes>
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/orders" element={<AdminOrders />} />

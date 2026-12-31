@@ -66,10 +66,10 @@ export const AdminMonitoring = () => {
       </div>
 
       {/* Storage Gauge Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100">
           <div className="flex items-center space-x-2">
-            <FiDatabase className="text-brand-600 text-lg" />
+            <FiDatabase className="text-brand-600 text-lg shrink-0" />
             <h2 className="text-lg font-extrabold text-gray-900">Database Storage Gauge</h2>
           </div>
           <span className={`px-3 py-1 rounded-full text-xs font-bold ${
@@ -85,7 +85,7 @@ export const AdminMonitoring = () => {
 
         {/* Progress bar */}
         <div className="space-y-2">
-          <div className="flex justify-between text-xs font-bold">
+          <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs font-bold">
             <span className="text-gray-700">Estimated Allocated Size: {usage?.databaseSizeMB || 0} MB</span>
             <span className="text-gray-500">Supabase Free Limit: {usage?.storageLimitMB || 500} MB</span>
           </div>
@@ -112,16 +112,16 @@ export const AdminMonitoring = () => {
       </div>
 
       {/* 30-Day Retention Policy Breakdown */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
           <div className="flex items-center space-x-2">
-            <FiClock className="text-brand-600 text-lg" />
+            <FiClock className="text-brand-600 text-lg shrink-0" />
             <h2 className="text-lg font-extrabold text-gray-900">30-Day Retention Policy Engine</h2>
           </div>
           <button
             disabled={cleaning}
             onClick={handleRunCleanupNow}
-            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-300 text-white text-xs font-bold rounded-xl shadow transition"
+            className="w-full sm:w-auto px-4 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-300 text-white text-xs font-bold rounded-xl shadow transition"
           >
             {cleaning ? 'Archiving...' : 'Run Retention Cleanup Now'}
           </button>

@@ -10,7 +10,6 @@ import { CancelOrderReasonModal } from '../../components/CancelOrderReasonModal'
 import { filterActiveNonExpiredOrders } from '../../utils/orderExpiration';
 import {
   FiRefreshCw,
-  FiMapPin,
   FiChevronLeft,
   FiChevronRight,
   FiEye,
@@ -19,8 +18,14 @@ import {
   FiX,
   FiCheckCircle,
   FiAlertTriangle,
+  FiClock,
+  FiUser,
+  FiPhone,
+  FiCheck,
+  FiShoppingBag,
 } from 'react-icons/fi';
-import { FaWhatsapp } from 'react-icons/fa';
+import { FaWhatsapp, FaMapMarkerAlt } from 'react-icons/fa';
+import { LuChefHat } from 'react-icons/lu';
 import toast from 'react-hot-toast';
 
 export const AdminOrders = () => {
@@ -254,31 +259,31 @@ export const AdminOrders = () => {
   ];
 
   return (
-    <div className="admin-container space-y-6">
+    <div className="admin-container min-w-0 max-w-full overflow-x-hidden space-y-5 sm:space-y-6">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <span className="text-2xl shrink-0">📅</span>
-            <h1 className="main-heading">Today's Orders</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xl sm:text-2xl shrink-0">📅</span>
+            <h1 className="main-heading break-words">Today's Orders</h1>
           </div>
-          <p className="body-text !text-sm mt-1">Live restaurant kitchen orders, instant continuous sound alerts & lifecycle actions</p>
+          <p className="body-text !text-xs sm:!text-sm mt-1 break-words">Live restaurant kitchen orders, instant continuous sound alerts & lifecycle actions</p>
         </div>
 
-        <div className="flex items-center space-x-3 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto sm:shrink-0">
           {/* Add Menu Quick Action Button */}
           <Link
             to="/admin/menu"
-            className="flex items-center space-x-1.5 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition"
+            className="inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs px-3.5 sm:px-4 py-2.5 rounded-xl shadow-md transition whitespace-nowrap"
           >
-            <FiPlus className="text-sm" />
+            <FiPlus className="text-sm shrink-0" />
             <span>Add Menu Item</span>
           </Link>
 
           <button
             onClick={fetchOrders}
-            className="p-2.5 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition shadow-sm text-sm"
+            className="p-2.5 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition shadow-sm text-sm shrink-0"
             title="Refresh orders"
           >
             <FiRefreshCw className={loading ? 'animate-spin' : ''} />
@@ -289,21 +294,21 @@ export const AdminOrders = () => {
       {/* Admin Assignment Notification Banner */}
       {assignmentBanner && (
         <div
-          className={`rounded-3xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          className={`rounded-2xl sm:rounded-3xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 overflow-hidden ${
             assignmentBanner.type === 'success'
               ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
               : 'bg-amber-50 border-amber-300 text-amber-900'
           }`}
         >
-          <div className="flex items-start space-x-3 text-xs">
+          <div className="flex items-start gap-3 text-xs min-w-0 flex-1">
             {assignmentBanner.type === 'success' ? (
               <FiCheckCircle className="text-xl text-emerald-600 shrink-0 mt-0.5" />
             ) : (
               <FiAlertTriangle className="text-xl text-amber-600 shrink-0 mt-0.5" />
             )}
-            <div className="space-y-1">
-              <p className="font-extrabold text-sm">{assignmentBanner.title}</p>
-              <p>
+            <div className="space-y-1 min-w-0 flex-1">
+              <p className="font-extrabold text-sm break-words">{assignmentBanner.title}</p>
+              <p className="break-words [overflow-wrap:anywhere]">
                 Order ID: <span className="font-mono font-bold">#{assignmentBanner.orderNumber}</span>
                 {assignmentBanner.deliveryBoyName && (
                   <>
@@ -320,7 +325,7 @@ export const AdminOrders = () => {
           </div>
           <button
             onClick={() => setAssignmentBanner(null)}
-            className="self-end sm:self-center p-1.5 rounded-lg hover:bg-black/5"
+            className="self-end sm:self-center p-1.5 rounded-lg hover:bg-black/5 shrink-0"
             title="Dismiss"
           >
             <FiX />
@@ -329,7 +334,7 @@ export const AdminOrders = () => {
       )}
 
       {/* Filter Tabs */}
-      <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex flex-wrap items-center gap-2 w-full min-w-0">
         {statuses.map((s) => (
           <button
             key={s.val}
@@ -337,7 +342,7 @@ export const AdminOrders = () => {
               setStatusFilter(s.val);
               setPage(0);
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap max-w-full transition ${
               statusFilter === s.val
                 ? 'bg-brand-600 text-white shadow-md'
                 : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
@@ -348,343 +353,218 @@ export const AdminOrders = () => {
         ))}
       </div>
 
-      {/* Mobile Orders Card View (visible on mobile screens) */}
-      <div className="block lg:hidden space-y-4">
+      {/* Orders Card Grid (all screen sizes) */}
+      <div className="space-y-4 min-w-0">
         {loading && orders.length === 0 ? (
-          <div className="p-8 bg-white rounded-3xl border border-gray-100 text-center text-gray-400">
+          <div className="p-8 bg-white rounded-2xl sm:rounded-3xl border border-gray-100 text-center text-gray-400">
             <FiRefreshCw className="animate-spin text-2xl mx-auto mb-2 text-brand-500" />
             <span>Loading orders...</span>
           </div>
         ) : orders.length === 0 ? (
-          <div className="p-8 bg-white rounded-3xl border border-gray-100 text-center text-gray-400">
+          <div className="p-8 bg-white rounded-2xl sm:rounded-3xl border border-gray-100 text-center text-gray-400">
             <span>No orders matching selected criteria.</span>
           </div>
         ) : (
-          orders.map((ord) => (
-            <div
-              key={ord.id}
-              className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm space-y-3"
-            >
-              <div className="flex items-start justify-between gap-2 pb-3 border-b border-gray-100">
-                <div>
-                  <span className="font-mono font-black text-gray-900 text-sm block">
-                    {ord.orderNumber}
-                  </span>
-                  <span className="text-[11px] text-gray-400">
-                    {ord.createdAt ? new Date(ord.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) : 'Recent'}
-                  </span>
-                </div>
-                <OrderStatusBadge status={ord.orderStatus} />
-              </div>
-
-              <div className="space-y-1 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-gray-900 text-sm">{ord.customerName}</span>
-                  <a
-                    href={`tel:${ord.customerMobile}`}
-                    className="font-bold text-brand-600 hover:text-brand-700 bg-brand-50 px-2 py-0.5 rounded-lg"
-                  >
-                    📞 {ord.customerMobile}
-                  </a>
-                </div>
-                <p className="text-gray-500 text-[11px] leading-relaxed line-clamp-2">
-                  📍 {ord.deliveryAddress}
-                </p>
-              </div>
-
-              <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-gray-400 font-bold block uppercase">Total Amount</span>
-                  <span className="text-base font-black text-brand-600">₹{Number(ord.totalAmount).toFixed(2)}</span>
-                </div>
-
-                <div className="flex items-center space-x-1.5">
-                  <button
-                    onClick={() => setSelectedOrder(ord)}
-                    className="p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold"
-                    title="View details"
-                  >
-                    <FiEye />
-                  </button>
-
-                  {ord.orderStatus === 'PENDING' && (
-                    <>
-                      <button
-                        onClick={() => handleUpdateStatus(ord.id, 'ACCEPTED')}
-                        className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs shadow-sm transition"
-                      >
-                        ✓ Accept Order
-                      </button>
-                      <button
-                        onClick={() => handleUpdateStatus(ord.id, 'REJECTED')}
-                        className="px-2.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
-
-                  {ord.assignedDeliveryBoyName && (
-                    <div className="flex items-center justify-between text-[11px] bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-emerald-900">
-                      <span className="font-bold inline-flex items-center gap-1">
-                        <FiTruck /> {ord.assignedDeliveryBoyName}
-                      </span>
-                      <a
-                        href={`https://wa.me/${String(ord.assignedDeliveryBoyWhatsapp || '').replace(/\D/g, '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold inline-flex items-center gap-1 text-emerald-700"
-                      >
-                        <FaWhatsapp /> {ord.assignedDeliveryBoyWhatsapp}
-                      </a>
-                    </div>
-                  )}
-
-                  {['ACCEPTED', 'WAITING_FOR_DELIVERY_BOY', 'DELIVERY_BOY_ASSIGNED', 'PREPARING', 'READY'].includes(ord.orderStatus) && (
-                    <button
-                      onClick={() => openAssignModal(ord, ord.assignedDeliveryBoyId ? 'REASSIGN' : 'ASSIGN')}
-                      className="w-full py-1.5 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-[11px] transition"
-                    >
-                      {ord.assignedDeliveryBoyId ? 'Change Delivery Boy' : 'Assign Delivery Boy'}
-                    </button>
-                  )}
-
-                  {ord.orderStatus === 'ACCEPTED' && (
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, 'PREPARING')}
-                      className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition"
-                    >
-                      🍳 Preparing
-                    </button>
-                  )}
-
-                  {ord.orderStatus === 'DELIVERY_BOY_ASSIGNED' && (
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, 'PREPARING')}
-                      className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition"
-                    >
-                      🍳 Preparing
-                    </button>
-                  )}
-
-                  {ord.orderStatus === 'PREPARING' && (
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, 'READY')}
-                      className="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition"
-                    >
-                      🛍️ Ready
-                    </button>
-                  )}
-
-                  {(ord.orderStatus === 'READY' || ord.orderStatus === 'PICKED_UP') && (
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, 'OUT_FOR_DELIVERY')}
-                      className="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs transition"
-                    >
-                      🛵 Out
-                    </button>
-                  )}
-
-                  {ord.orderStatus === 'OUT_FOR_DELIVERY' && (
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, 'COMPLETED')}
-                      className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition"
-                    >
-                      ✓ Complete
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* Desktop Orders Table (hidden on mobile, visible on desktop) */}
-      <div className="hidden lg:block bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-gray-50/75 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-100">
-              <tr>
-                <th className="py-4 px-6">Order Number</th>
-                <th className="py-4 px-4">Date / Time</th>
-                <th className="py-4 px-4">Customer & Contact</th>
-                <th className="py-4 px-4">Delivery Address</th>
-                <th className="py-4 px-4">Amount</th>
-                <th className="py-4 px-4">Delivery Boy</th>
-                <th className="py-4 px-4">Status</th>
-                <th className="py-4 px-6 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading && orders.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-400">
-                    Loading orders...
-                  </td>
-                </tr>
-              ) : orders.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-400">
-                    No orders matching selected criteria.
-                  </td>
-                </tr>
-              ) : (
-                orders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-gray-50/50 transition">
-                    <td className="py-4 px-6 font-mono font-bold text-gray-900 whitespace-nowrap">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 min-w-0">
+            {orders.map((ord) => (
+              <div
+                key={ord.id}
+                className="bg-white rounded-3xl p-4 sm:p-5 border border-gray-100 shadow-sm flex flex-col justify-between gap-3.5 min-w-0 overflow-hidden"
+              >
+                {/* Top Row: Order Number + Time + Status Badge */}
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <span className="font-extrabold text-gray-900 text-[15px] tracking-tight block break-words [overflow-wrap:anywhere]">
                       {ord.orderNumber}
-                    </td>
-                    <td className="py-4 px-4 text-gray-500 whitespace-nowrap text-[11px]">
-                      {ord.createdAt ? new Date(ord.createdAt).toLocaleString() : 'N/A'}
-                    </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      <div className="font-bold text-gray-900">{ord.customerName}</div>
-                      <div className="text-gray-400 text-[11px]">{ord.customerMobile}</div>
-                    </td>
-                    <td className="py-4 px-4 max-w-xs truncate text-gray-600">
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 mt-1">
+                      <FiClock className="shrink-0 text-gray-500" />
+                      <span>
+                        {ord.createdAt
+                          ? new Date(ord.createdAt).toLocaleString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: 'numeric',
+                              minute: '2-digit',
+                              hour12: true,
+                            })
+                          : 'Recent'}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="shrink-0 max-w-[145px] text-center">
+                    <OrderStatusBadge status={ord.orderStatus} />
+                  </div>
+                </div>
+
+                {/* Middle Section: Customer Name + Phone Pill + Address */}
+                <div className="space-y-2.5 text-xs min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="inline-flex items-center gap-2 min-w-0 flex-1">
+                      <FiUser className="text-gray-800 text-sm shrink-0" />
+                      <span className="font-bold text-gray-900 text-sm truncate">
+                        {ord.customerName}
+                      </span>
+                    </div>
+                    <a
+                      href={`tel:${ord.customerMobile}`}
+                      className="inline-flex items-center gap-1.5 font-bold text-brand-600 hover:text-brand-700 bg-brand-50 px-3 py-1 rounded-full shrink-0 whitespace-nowrap text-xs transition"
+                    >
+                      <FiPhone className="text-gray-700 text-xs shrink-0" />
+                      <span>{ord.customerMobile}</span>
+                    </a>
+                  </div>
+
+                  <div className="flex items-start gap-2 text-gray-600 text-xs leading-relaxed min-w-0">
+                    <FaMapMarkerAlt className="text-rose-500 text-sm shrink-0 mt-0.5" />
+                    <span className="break-words [overflow-wrap:anywhere]">
                       {ord.deliveryAddress}
-                    </td>
-                    <td className="py-4 px-4 font-black text-brand-600 whitespace-nowrap">
+                    </span>
+                  </div>
+                </div>
+
+                {/* Bottom Row: Total Amount + Action Buttons */}
+                <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-gray-500 font-bold block uppercase tracking-wider">
+                      Total Amount
+                    </span>
+                    <span className="text-lg font-black text-brand-600 tabular-nums leading-tight block">
                       ₹{Number(ord.totalAmount).toFixed(2)}
-                    </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      {ord.assignedDeliveryBoyName ? (
-                        <div className="text-[11px]">
-                          <div className="font-bold text-gray-900">{ord.assignedDeliveryBoyName}</div>
-                          <div className="text-emerald-700 inline-flex items-center gap-1">
-                            <FaWhatsapp /> {ord.assignedDeliveryBoyWhatsapp}
-                          </div>
-                          {ord.assignedAt && (
-                            <div className="text-[10px] text-gray-400">
-                              {new Date(ord.assignedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-gray-400 text-[11px] italic">Unassigned</span>
-                      )}
-                    </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      <OrderStatusBadge status={ord.orderStatus} />
-                    </td>
-                    <td className="py-4 px-6 text-right whitespace-nowrap space-x-1">
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                    <button
+                      onClick={() => setSelectedOrder(ord)}
+                      className="px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-800 rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 min-w-[52px] transition"
+                      title="View details"
+                    >
+                      <FiEye className="text-sm shrink-0" />
+                      <span>View</span>
+                    </button>
+
+                    {ord.orderStatus === 'PENDING' && (
+                      <>
+                        <button
+                          onClick={() => handleUpdateStatus(ord.id, 'ACCEPTED')}
+                          className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 min-w-[64px] transition"
+                        >
+                          <FiCheck className="text-sm shrink-0" />
+                          <span>Accept</span>
+                        </button>
+                        <button
+                          onClick={() => handleUpdateStatus(ord.id, 'REJECTED')}
+                          className="px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 min-w-[56px] transition"
+                        >
+                          <FiX className="text-sm shrink-0" />
+                          <span>Reject</span>
+                        </button>
+                      </>
+                    )}
+
+                    {['ACCEPTED', 'WAITING_FOR_DELIVERY_BOY', 'DELIVERY_BOY_ASSIGNED', 'PREPARING', 'READY'].includes(ord.orderStatus) && (
                       <button
-                        onClick={() => setSelectedOrder(ord)}
-                        className="p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg"
-                        title="View Full Details"
+                        onClick={() => openAssignModal(ord, ord.assignedDeliveryBoyId ? 'REASSIGN' : 'ASSIGN')}
+                        className="px-3 py-2 bg-[#0f172a] hover:bg-gray-800 text-white rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 leading-tight text-center transition"
                       >
-                        <FiEye />
+                        <span className="inline-flex items-center gap-1">
+                          <span>{ord.assignedDeliveryBoyId ? '👷' : '🛵'}</span>
+                          <span>{ord.assignedDeliveryBoyId ? 'Change' : 'Assign'}</span>
+                        </span>
+                        <span>Delivery Boy</span>
                       </button>
+                    )}
 
-                      {ord.orderStatus === 'PENDING' && (
-                        <>
-                          <button
-                            onClick={() => handleUpdateStatus(ord.id, 'ACCEPTED')}
-                            className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px]"
-                          >
-                            Accept Order
-                          </button>
-                          <button
-                            onClick={() => handleUpdateStatus(ord.id, 'REJECTED')}
-                            className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-[11px]"
-                          >
-                            Reject
-                          </button>
-                        </>
-                      )}
+                    {(ord.orderStatus === 'ACCEPTED' || ord.orderStatus === 'DELIVERY_BOY_ASSIGNED') && (
+                      <button
+                        onClick={() => handleUpdateStatus(ord.id, 'PREPARING')}
+                        className="px-3 py-2 bg-[#4f46e5] hover:bg-indigo-700 text-white rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 min-w-[70px] transition"
+                      >
+                        <LuChefHat className="text-sm shrink-0" />
+                        <span>Preparing</span>
+                      </button>
+                    )}
 
-                      {['ACCEPTED', 'WAITING_FOR_DELIVERY_BOY', 'DELIVERY_BOY_ASSIGNED', 'PREPARING', 'READY'].includes(ord.orderStatus) && (
-                        <button
-                          onClick={() => openAssignModal(ord, ord.assignedDeliveryBoyId ? 'REASSIGN' : 'ASSIGN')}
-                          className="px-2 py-1 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-lg text-[11px]"
-                        >
-                          {ord.assignedDeliveryBoyId ? 'Change Rider' : 'Assign Delivery Boy'}
-                        </button>
-                      )}
+                    {ord.orderStatus === 'PREPARING' && (
+                      <button
+                        onClick={() => handleUpdateStatus(ord.id, 'READY')}
+                        className="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 min-w-[64px] transition"
+                      >
+                        <FiShoppingBag className="text-sm shrink-0" />
+                        <span>Ready</span>
+                      </button>
+                    )}
 
-                      {['ACCEPTED', 'DELIVERY_BOY_ASSIGNED'].includes(ord.orderStatus) && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'PREPARING')}
-                          className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-[11px]"
-                        >
-                          Preparing
-                        </button>
-                      )}
+                    {(ord.orderStatus === 'READY' || ord.orderStatus === 'PICKED_UP') && (
+                      <button
+                        onClick={() => handleUpdateStatus(ord.id, 'OUT_FOR_DELIVERY')}
+                        className="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 min-w-[64px] transition"
+                      >
+                        <FiTruck className="text-sm shrink-0" />
+                        <span>Out</span>
+                      </button>
+                    )}
 
-                      {ord.orderStatus === 'PREPARING' && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'READY')}
-                          className="px-2 py-1 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg text-[11px]"
-                        >
-                          Ready
-                        </button>
-                      )}
-
-                      {(ord.orderStatus === 'READY' || ord.orderStatus === 'PICKED_UP') && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'OUT_FOR_DELIVERY')}
-                          className="px-2 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg text-[11px]"
-                        >
-                          Out for Delivery
-                        </button>
-                      )}
-
-                      {ord.orderStatus === 'OUT_FOR_DELIVERY' && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'COMPLETED')}
-                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px]"
-                        >
-                          Complete
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    {ord.orderStatus === 'OUT_FOR_DELIVERY' && (
+                      <button
+                        onClick={() => handleUpdateStatus(ord.id, 'COMPLETED')}
+                        className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 min-w-[68px] transition"
+                      >
+                        <FiCheck className="text-sm shrink-0" />
+                        <span>Complete</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Pagination Bar */}
-        <div className="p-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-          <span>Page {page + 1} of {totalPages}</span>
-          <div className="flex items-center space-x-2">
-            <button
-              disabled={page <= 0}
-              onClick={() => setPage(page - 1)}
-              className="p-1.5 rounded-lg border border-gray-200 disabled:opacity-40"
-            >
-              <FiChevronLeft />
-            </button>
-            <button
-              disabled={page + 1 >= totalPages}
-              onClick={() => setPage(page + 1)}
-              className="p-1.5 rounded-lg border border-gray-200 disabled:opacity-40"
-            >
-              <FiChevronRight />
-            </button>
+        {totalPages > 1 && (
+          <div className="p-4 bg-white rounded-2xl border border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <span>Page {page + 1} of {totalPages}</span>
+            <div className="flex items-center space-x-2">
+              <button
+                disabled={page <= 0}
+                onClick={() => setPage(page - 1)}
+                className="p-2 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50 transition"
+              >
+                <FiChevronLeft />
+              </button>
+              <button
+                disabled={page + 1 >= totalPages}
+                onClick={() => setPage(page + 1)}
+                className="p-2 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50 transition"
+              >
+                <FiChevronRight />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Selected Order Details Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-gray-100">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div>
-                <h3 className="font-extrabold text-gray-900 text-lg">Order #{selectedOrder.orderNumber}</h3>
+          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-gray-100 min-w-0">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-extrabold text-gray-900 text-lg break-words">Order #{selectedOrder.orderNumber}</h3>
                 <span className="text-xs text-gray-500">{new Date(selectedOrder.createdAt).toLocaleString()}</span>
               </div>
-              <OrderStatusBadge status={selectedOrder.orderStatus} />
+              <div className="shrink-0 max-w-full">
+                <OrderStatusBadge status={selectedOrder.orderStatus} />
+              </div>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div className="p-3 bg-gray-50 rounded-xl space-y-1">
+            <div className="space-y-3 text-xs min-w-0">
+              <div className="p-3 bg-gray-50 rounded-xl space-y-1 min-w-0">
                 <span className="font-bold text-gray-700 uppercase tracking-wider text-[10px]">Customer:</span>
-                <p className="font-bold text-gray-900">{selectedOrder.customerName} ({selectedOrder.customerMobile})</p>
-                <p className="text-gray-600">{selectedOrder.deliveryAddress}</p>
+                <p className="font-bold text-gray-900 break-words">{selectedOrder.customerName} ({selectedOrder.customerMobile})</p>
+                <p className="text-gray-600 break-words [overflow-wrap:anywhere]">{selectedOrder.deliveryAddress}</p>
                 {selectedOrder.deliveryInstructions && (
                   <p className="text-amber-700 font-semibold pt-1">
                     Note: {selectedOrder.deliveryInstructions}
@@ -731,7 +611,7 @@ export const AdminOrders = () => {
       {/* Manual Assign / Reassign Delivery Boy Modal */}
       {assignModalOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-100">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-gray-100 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
                 <h3 className="font-extrabold text-gray-900 text-base">
@@ -764,17 +644,18 @@ export const AdminOrders = () => {
                         : 'border-gray-200 hover:bg-gray-50'
                     }`}
                   >
-                    <div className="flex items-center space-x-2.5">
+                    <div className="flex items-center space-x-2.5 min-w-0 flex-1">
                       <input
                         type="radio"
                         name="selectedRider"
                         value={rider.id}
                         checked={String(selectedRiderId) === String(rider.id)}
                         onChange={(e) => setSelectedRiderId(e.target.value)}
+                        className="shrink-0"
                       />
-                      <div>
-                        <span className="font-bold text-gray-900 block">{rider.name}</span>
-                        <span className="text-[11px] text-gray-500">
+                      <div className="min-w-0 flex-1">
+                        <span className="font-bold text-gray-900 block break-words">{rider.name}</span>
+                        <span className="text-[11px] text-gray-500 break-words">
                           {rider.mobileNumber} • Completed: {rider.completedDeliveriesCount}
                         </span>
                       </div>

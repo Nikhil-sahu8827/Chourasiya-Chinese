@@ -224,8 +224,73 @@ export const AdminMenu = () => {
         </div>
       </div>
 
-      {/* Food Items Table */}
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+      {/* Mobile Food Items Card View */}
+      <div className="block md:hidden space-y-3">
+        {items.map((item) => (
+          <div
+            key={item.id}
+            className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-3"
+          >
+            <div className="flex items-start gap-3">
+              <img
+                src={resolveMediaUrl(item.imageUrl, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100')}
+                alt={item.name}
+                className="w-16 h-16 rounded-xl object-cover bg-gray-100 shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-bold text-gray-900 text-sm leading-snug break-words">{item.name}</h3>
+                  <span className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
+                    item.veg ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                  }`}>
+                    {item.veg ? 'VEG' : 'NON-VEG'}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 font-medium mt-0.5">{item.categoryName}</p>
+                {item.description && (
+                  <p className="text-gray-400 text-[11px] line-clamp-2 mt-1">{item.description}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-black text-brand-600 text-base">
+                ₹{Number(item.price).toFixed(2)}
+              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleToggleAvailability(item.id, item.available)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                    item.available
+                      ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                      : 'bg-rose-100 text-rose-800 hover:bg-rose-200'
+                  }`}
+                >
+                  {item.available ? 'In Stock' : 'Sold Out'}
+                </button>
+                <button
+                  onClick={() => openEditItemModal(item)}
+                  className="p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition"
+                  title="Edit Dish"
+                >
+                  <FiEdit2 />
+                </button>
+                <button
+                  onClick={() => handleDeleteItem(item.id)}
+                  className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition"
+                  title="Delete Dish"
+                >
+                  <FiTrash2 />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Food Items Table */}
+      <div className="hidden md:block bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-gray-50/75 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-100">
@@ -331,7 +396,7 @@ export const AdminMenu = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="block font-bold text-gray-700 uppercase tracking-wider">Price (₹) *</label>
                   <input
@@ -377,15 +442,15 @@ export const AdminMenu = () => {
               {/* Image Input & File Upload */}
               <div className="space-y-2">
                 <label className="block font-bold text-gray-700 uppercase tracking-wider">Food Image</label>
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                   <input
                     type="url"
                     value={itemForm.imageUrl}
                     onChange={(e) => setItemForm({ ...itemForm, imageUrl: e.target.value })}
                     placeholder="https://images.unsplash.com/... or upload"
-                    className="flex-1 p-2.5 rounded-xl border border-gray-200 focus:border-brand-500 outline-none text-xs"
+                    className="flex-1 min-w-0 p-2.5 rounded-xl border border-gray-200 focus:border-brand-500 outline-none text-xs"
                   />
-                  <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3 py-2.5 rounded-xl flex items-center space-x-1">
+                  <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3 py-2.5 rounded-xl flex items-center justify-center space-x-1 shrink-0">
                     <FiUpload />
                     <span>Upload</span>
                     <input
@@ -400,7 +465,7 @@ export const AdminMenu = () => {
               </div>
 
               {/* Toggles */}
-              <div className="grid grid-cols-2 gap-4 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2">
                 <label className="flex items-center space-x-2 p-3 bg-gray-50 rounded-xl border cursor-pointer">
                   <input
                     type="checkbox"
@@ -445,7 +510,7 @@ export const AdminMenu = () => {
       {/* Category Manager Modal */}
       {categoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-100">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-gray-100 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h3 className="font-extrabold text-gray-900 text-base">Categories</h3>
               <button onClick={() => setCategoryModalOpen(false)} className="text-gray-400 hover:text-gray-700">

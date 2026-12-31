@@ -84,33 +84,33 @@ export const AdminSidebar = ({ pendingOrdersCount = 0 }) => {
     <aside className="w-full md:w-64 bg-gray-900 text-gray-200 md:min-h-screen flex flex-col justify-between shrink-0 border-b md:border-b-0 md:border-r border-gray-800">
       <div>
         {/* Header with Mobile Menu Toggle */}
-        <div className="p-4 md:p-6 border-b border-gray-800 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+        <div className="p-4 md:p-6 border-b border-gray-800 flex items-center justify-between gap-3">
+          <div className="flex items-center space-x-3 min-w-0 flex-1">
             <img
               src="/images/restaurant-logo.jpg"
               alt={status?.restaurantName || 'Chourasiya Chinese'}
               className="w-10 h-10 rounded-full object-cover border-2 border-brand-500/50 shadow shrink-0"
             />
-            <div>
-              <span className="block font-extrabold text-white text-sm md:text-base tracking-tight leading-tight">
+            <div className="min-w-0">
+              <span className="block font-extrabold text-white text-sm md:text-base tracking-tight leading-tight truncate">
                 {status?.restaurantName || 'Chourasiya Chinese 🍜'}
               </span>
-              <span className="text-[10px] text-brand-400 uppercase tracking-widest font-bold">Admin Console • Kitchen Ops</span>
+              <span className="block text-[10px] text-brand-400 uppercase tracking-widest font-bold truncate">Admin Console • Kitchen Ops</span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 md:hidden">
+          <div className="flex items-center space-x-2 shrink-0 md:hidden">
             <button
               type="button"
               onClick={playBellStrike}
-              className="text-xs font-bold text-amber-300 bg-amber-500/20 px-2 py-1 rounded-lg"
+              className="text-xs font-bold text-amber-300 bg-amber-500/20 px-2.5 py-2 rounded-lg min-h-[38px] flex items-center justify-center"
               title="Test bell"
             >
               🔔
             </button>
             <button
               onClick={() => setMobileAdminOpen(!mobileAdminOpen)}
-              className="p-1.5 text-gray-400 hover:text-white bg-gray-800 rounded-lg text-sm"
+              className="p-2 text-gray-400 hover:text-white bg-gray-800 rounded-lg text-sm min-w-[38px] min-h-[38px] flex items-center justify-center"
               aria-label="Toggle admin navigation"
             >
               {mobileAdminOpen ? <FiX className="text-xl" /> : <FiMenu className="text-xl" />}
@@ -119,7 +119,7 @@ export const AdminSidebar = ({ pendingOrdersCount = 0 }) => {
         </div>
 
         {/* Top Single-Click Restaurant Open / Close Toggle */}
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 pb-4 md:pb-0">
           <button
             type="button"
             disabled={togglingRestaurant}

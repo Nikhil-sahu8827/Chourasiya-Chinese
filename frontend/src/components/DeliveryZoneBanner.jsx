@@ -19,6 +19,8 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
     routeInfo,
     checking,
     locating,
+    fetchingAddress,
+    addressFetchFailed,
     error,
     maxRadiusKm,
     homeDeliveryEnabled,
@@ -26,9 +28,10 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
     isEligible,
     isOutOfRange,
     detectCurrentLocation,
+    retryReverseGeocode,
   } = useDelivery();
 
-  const busy = locating || checking;
+  const busy = locating || fetchingAddress || checking;
   const distanceDisplay =
     eligibility?.distanceKm != null ? Number(eligibility.distanceKm).toFixed(2) : null;
   const radiusLabel = Number.isInteger(maxRadiusKm) ? maxRadiusKm.toFixed(1) : maxRadiusKm;
@@ -111,11 +114,18 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
               Customer Location
             </span>
             <p className="text-xs font-medium text-gray-800 truncate">
-              {isVerified && customerAddress
-                ? customerAddress
-                : isVerified && coords
-                ? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
-                : 'My Current Location'}
+              {locating || fetchingAddress ? (
+                <span className="inline-flex items-center gap-1.5 text-brand-700">
+                  <FiRefreshCw className="animate-spin text-xs shrink-0" />
+                  <span>Detecting your location...</span>
+                </span>
+              ) : customerAddress ? (
+                customerAddress
+              ) : coords ? (
+                `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
+              ) : (
+                'My Current Location'
+              )}
             </p>
           </div>
           <button
@@ -130,8 +140,8 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
               <FiCrosshair className="text-sm" />
             )}
             <span>
-              {locating
-                ? 'Locating...'
+              {locating || fetchingAddress
+                ? 'Detecting...'
                 : checking
                 ? 'Checking...'
                 : 'My Current Location'}
@@ -202,6 +212,26 @@ export const DeliveryZoneBanner = ({ compact = false }) => {
             routeCoordinates={routeInfo?.routeCoordinates}
           />
         )}
+
+      {/* Address lookup retry prompt when GPS coords are retained */}
+      {addressFetchFailed && coords && !fetchingAddress && !locating && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs text-amber-800">
+          <div className="flex items-start gap-2 min-w-0">
+            <FiAlertTriangle className="text-amber-600 text-base shrink-0 mt-0.5" />
+            <span>
+              GPS coordinates captured, but address lookup timed out due to slow internet.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={retryReverseGeocode}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold whitespace-nowrap shrink-0 transition active:scale-95"
+          >
+            <FiRefreshCw className="text-xs" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
 
       {/* Error Message (permission denied, timeout, GPS unavailable, backend error) */}
       {error && (

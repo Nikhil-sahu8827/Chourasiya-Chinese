@@ -198,7 +198,7 @@ export const AdminDeliveryBoys = () => {
           </p>
         </div>
 
-        <div className="flex items-center space-x-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={openAddModal}
             className="flex items-center space-x-1.5 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition"
@@ -217,27 +217,27 @@ export const AdminDeliveryBoys = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 bg-white rounded-3xl border border-gray-100 shadow-sm">
-          <span className="text-xs font-bold text-gray-500">Shown Riders</span>
-          <div className="text-2xl font-black text-gray-900 mt-1">{totalRiders}</div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="p-4 sm:p-5 bg-white rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm min-w-0">
+          <span className="text-[11px] sm:text-xs font-bold text-gray-500 block">Shown Riders</span>
+          <div className="text-xl sm:text-2xl font-black text-gray-900 mt-1">{totalRiders}</div>
         </div>
-        <div className="p-5 bg-emerald-50 rounded-3xl border border-emerald-200 shadow-sm">
-          <span className="text-xs font-bold text-emerald-700">Available Now</span>
-          <div className="text-2xl font-black text-emerald-800 mt-1">{availableCount}</div>
+        <div className="p-4 sm:p-5 bg-emerald-50 rounded-2xl sm:rounded-3xl border border-emerald-200 shadow-sm min-w-0">
+          <span className="text-[11px] sm:text-xs font-bold text-emerald-700 block">Available Now</span>
+          <div className="text-xl sm:text-2xl font-black text-emerald-800 mt-1">{availableCount}</div>
         </div>
-        <div className="p-5 bg-blue-50 rounded-3xl border border-blue-200 shadow-sm">
-          <span className="text-xs font-bold text-blue-700">Assigned / On Delivery</span>
-          <div className="text-2xl font-black text-blue-800 mt-1">{busyCount}</div>
+        <div className="p-4 sm:p-5 bg-blue-50 rounded-2xl sm:rounded-3xl border border-blue-200 shadow-sm min-w-0">
+          <span className="text-[11px] sm:text-xs font-bold text-blue-700 block">Assigned / On Delivery</span>
+          <div className="text-xl sm:text-2xl font-black text-blue-800 mt-1">{busyCount}</div>
         </div>
-        <div className="p-5 bg-gray-900 text-white rounded-3xl shadow-sm">
-          <span className="text-xs font-bold text-gray-300">Completed Deliveries</span>
-          <div className="text-2xl font-black text-white mt-1">{totalCompleted}</div>
+        <div className="p-4 sm:p-5 bg-gray-900 text-white rounded-2xl sm:rounded-3xl shadow-sm min-w-0">
+          <span className="text-[11px] sm:text-xs font-bold text-gray-300 block">Completed Deliveries</span>
+          <div className="text-xl sm:text-2xl font-black text-white mt-1">{totalCompleted}</div>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center space-x-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setFilterMode('ALL')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
@@ -329,9 +329,9 @@ export const AdminDeliveryBoys = () => {
               </div>
 
               <div className="space-y-1.5 text-xs text-gray-600 bg-gray-50 p-3 rounded-2xl border border-gray-100">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5">
-                    <FiPhone className="text-gray-400" /> {rider.mobileNumber}
+                    <FiPhone className="text-gray-400 shrink-0" /> {rider.mobileNumber}
                   </span>
                   <a
                     href={`https://wa.me/${rider.formattedWhatsappNumber || rider.whatsappNumber}`}
@@ -339,7 +339,7 @@ export const AdminDeliveryBoys = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-emerald-700 font-bold hover:underline"
                   >
-                    <FaWhatsapp /> {rider.whatsappNumber}
+                    <FaWhatsapp className="shrink-0" /> {rider.whatsappNumber}
                   </a>
                 </div>
                 {rider.email && <p className="text-[11px] text-gray-500 truncate">{rider.email}</p>}
@@ -356,12 +356,12 @@ export const AdminDeliveryBoys = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
                 <select
                   value={rider.availabilityStatus}
                   disabled={!rider.active}
                   onChange={(e) => handleAvailabilityChange(rider, e.target.value)}
-                  className="text-[11px] font-bold bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 disabled:opacity-50"
+                  className="min-w-0 flex-1 sm:flex-initial text-[11px] font-bold bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 disabled:opacity-50"
                 >
                   {AVAILABILITY_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -500,7 +500,7 @@ export const AdminDeliveryBoys = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-gray-700 mb-1">Availability Status</label>
                   <select
@@ -576,12 +576,12 @@ export const AdminDeliveryBoys = () => {
                   ) : (
                     <div className="space-y-2">
                       {detailModal.assignedOrders.map((ord) => (
-                        <div key={ord.orderId} className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex justify-between items-center">
-                          <div>
+                        <div key={ord.orderId} className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
+                          <div className="min-w-0">
                             <span className="font-mono font-bold text-gray-900">#{ord.orderNumber}</span>
-                            <p className="text-gray-600">{ord.customerName} — {ord.deliveryAddress}</p>
+                            <p className="text-gray-600 break-words">{ord.customerName} — {ord.deliveryAddress}</p>
                           </div>
-                          <span className="font-bold text-blue-800">{ord.orderStatus.replace('_', ' ')}</span>
+                          <span className="font-bold text-blue-800 shrink-0">{ord.orderStatus.replace('_', ' ')}</span>
                         </div>
                       ))}
                     </div>
@@ -597,12 +597,12 @@ export const AdminDeliveryBoys = () => {
                   ) : (
                     <div className="space-y-2 max-h-60 overflow-y-auto">
                       {detailModal.completedOrders.map((ord) => (
-                        <div key={ord.orderId} className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between items-center">
-                          <div>
+                        <div key={ord.orderId} className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
+                          <div className="min-w-0">
                             <span className="font-mono font-bold text-gray-900">#{ord.orderNumber}</span>
                             <p className="text-gray-600">{ord.customerName} • ₹{Number(ord.totalAmount).toFixed(2)}</p>
                           </div>
-                          <span className="text-emerald-700 font-bold">
+                          <span className="text-emerald-700 font-bold shrink-0">
                             {ord.completedAt ? new Date(ord.completedAt).toLocaleString() : 'Completed'}
                           </span>
                         </div>

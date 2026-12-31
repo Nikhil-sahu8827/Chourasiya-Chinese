@@ -180,7 +180,7 @@ export const AdminSettings = () => {
       </div>
 
       {/* 1. General Restaurant Profile & Manual Override */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-gray-100 shadow-sm space-y-6">
         <div className="flex items-center space-x-2 pb-3 border-b border-gray-100">
           <FiSettings className="text-brand-600 text-lg" />
           <h2 className="text-lg font-extrabold text-gray-900">General Information & Overrides</h2>
@@ -396,7 +396,7 @@ export const AdminSettings = () => {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-bold rounded-xl shadow transition"
+            className="w-full sm:w-auto px-6 py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-bold rounded-xl shadow transition"
           >
             {saving ? 'Saving...' : 'Save General Settings'}
           </button>
@@ -404,15 +404,15 @@ export const AdminSettings = () => {
       </div>
 
       {/* 2. Weekly Operating Schedule */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
           <div className="flex items-center space-x-2">
-            <FiClock className="text-brand-600 text-lg" />
+            <FiClock className="text-brand-600 text-lg shrink-0" />
             <h2 className="text-lg font-extrabold text-gray-900">Weekly Operating Hours</h2>
           </div>
           <button
             onClick={handleSaveSchedules}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center space-x-1"
+            className="w-full sm:w-auto justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center space-x-1"
           >
             <FiSave />
             <span>Save Hours</span>
@@ -423,7 +423,59 @@ export const AdminSettings = () => {
           Supports timings crossing midnight (e.g. 12:00 PM to 01:00 AM next day). Orders are strictly blocked outside these active hours.
         </p>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Weekly Schedule Cards */}
+        <div className="block md:hidden space-y-3">
+          {schedules.map((row, idx) => (
+            <div key={row.dayOfWeek} className="p-3.5 rounded-2xl border border-gray-200 bg-gray-50/50 space-y-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-extrabold text-gray-900 text-sm">{row.dayOfWeek}</span>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={row.closed || false}
+                    onChange={(e) => updateScheduleRow(idx, 'closed', e.target.checked)}
+                    className="w-4 h-4 text-rose-600 rounded"
+                  />
+                  <span className="font-semibold text-rose-700">Closed</span>
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase text-gray-500 block">Opening Time</span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      disabled={row.closed}
+                      value={row.openingTime?.slice(0, 5) || '11:00'}
+                      onChange={(e) => updateScheduleRow(idx, 'openingTime', `${e.target.value}:00`)}
+                      className="flex-1 min-w-0 p-2 border border-gray-200 bg-white rounded-lg text-xs disabled:opacity-40"
+                    />
+                    <span className="px-2 py-1.5 rounded-md bg-white border border-gray-200 text-gray-700 font-bold text-[11px] whitespace-nowrap">
+                      {formatTime12Hour(row.openingTime?.slice(0, 5) || '11:00')}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase text-gray-500 block">Closing Time</span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      disabled={row.closed}
+                      value={row.closingTime?.slice(0, 5) || '23:30'}
+                      onChange={(e) => updateScheduleRow(idx, 'closingTime', `${e.target.value}:00`)}
+                      className="flex-1 min-w-0 p-2 border border-gray-200 bg-white rounded-lg text-xs disabled:opacity-40"
+                    />
+                    <span className="px-2 py-1.5 rounded-md bg-white border border-gray-200 text-gray-700 font-bold text-[11px] whitespace-nowrap">
+                      {formatTime12Hour(row.closingTime?.slice(0, 5) || '23:30')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-100">
               <tr>
@@ -484,7 +536,7 @@ export const AdminSettings = () => {
       </div>
 
       {/* 3. Holiday Calendar */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-gray-100 shadow-sm space-y-6">
         <div className="flex items-center space-x-2 pb-3 border-b border-gray-100">
           <FiCalendar className="text-brand-600 text-lg" />
           <h2 className="text-lg font-extrabold text-gray-900">Upcoming Holiday Closures</h2>
@@ -530,14 +582,14 @@ export const AdminSettings = () => {
             <p className="text-xs text-gray-400 py-4 italic text-center">No upcoming holidays scheduled.</p>
           ) : (
             holidays.map((h) => (
-              <div key={h.id} className="pt-2 flex items-center justify-between text-xs">
-                <div>
+              <div key={h.id} className="pt-2 flex items-center justify-between gap-2 text-xs">
+                <div className="min-w-0">
                   <span className="font-bold text-gray-900">{h.holidayDate}</span>
-                  <span className="text-gray-500 ml-2">— {h.description}</span>
+                  <span className="text-gray-500 ml-2 break-words">— {h.description}</span>
                 </div>
                 <button
                   onClick={() => handleDeleteHoliday(h.id)}
-                  className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                  className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0"
                 >
                   <FiTrash2 />
                 </button>

@@ -85,8 +85,8 @@ export const OrderStatusBadge = ({ status }) => {
   const config = configs[status] || configs.PENDING;
 
   return (
-    <span className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold border ${config.bg} ${config.text} ${config.border}`}>
-      <span>{config.icon}</span>
+    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border leading-tight ${config.bg} ${config.text} ${config.border}`}>
+      <span className="shrink-0">{config.icon}</span>
       <span>{config.label}</span>
     </span>
   );

@@ -59,10 +59,25 @@ export const DeliveryProvider = ({ children }) => {
   const [routeInfo, setRouteInfo] = useState(null);
   const [checking, setChecking] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [fetchingAddress, setFetchingAddress] = useState(false);
+  const [addressFetchFailed, setAddressFetchFailed] = useState(false);
   const [error, setError] = useState('');
   const [selectedAddress, setSelectedAddress] = useState(null);
 
   const lastSettingsSignatureRef = useRef('');
+  const customerAddressRef = useRef(customerAddress);
+  const geocodeRequestIdRef = useRef(0);
+  const geocodeAbortRef = useRef(null);
+
+  const cancelPendingGeocode = useCallback(() => {
+    geocodeRequestIdRef.current += 1;
+    if (geocodeAbortRef.current) {
+      geocodeAbortRef.current.abort();
+      geocodeAbortRef.current = null;
+    }
+    setFetchingAddress(false);
+    setAddressFetchFailed(false);
+  }, []);
 
   const persistLocation = useCallback((nextCoords, addressText = '') => {
     try {
@@ -102,9 +117,10 @@ export const DeliveryProvider = ({ children }) => {
         const res = await deliveryApi.checkEligibility({ latitude: lat, longitude: lng });
         const data = res.data;
         const nextCoords = { latitude: lat, longitude: lng };
-        const resolvedAddress = addressText !== null ? addressText : customerAddress;
+        const resolvedAddress = addressText !== null ? addressText : customerAddressRef.current;
         setCoords(nextCoords);
         if (addressText !== null) {
+          customerAddressRef.current = addressText;
           setCustomerAddress(addressText);
         }
         persistLocation(nextCoords, resolvedAddress);
@@ -138,8 +154,61 @@ export const DeliveryProvider = ({ children }) => {
         setChecking(false);
       }
     },
-    [persistLocation, customerAddress, status?.restaurantLatitude, status?.restaurantLongitude]
+    [persistLocation, status?.restaurantLatitude, status?.restaurantLongitude]
   );
+
+  const fetchAddressForCoords = useCallback(
+    async (latitude, longitude) => {
+      cancelPendingGeocode();
+      const requestId = geocodeRequestIdRef.current;
+      const controller = new AbortController();
+      geocodeAbortRef.current = controller;
+
+      setFetchingAddress(true);
+      setAddressFetchFailed(false);
+
+      try {
+        const resolvedAddress = await deliveryApi.reverseGeocode(latitude, longitude, {
+          timeoutMs: 8000,
+          maxRetries: 4,
+          retryDelayMs: 1500,
+          signal: controller.signal,
+        });
+
+        if (requestId !== geocodeRequestIdRef.current || controller.signal.aborted) {
+          return null;
+        }
+
+        if (resolvedAddress) {
+          customerAddressRef.current = resolvedAddress;
+          setCustomerAddress(resolvedAddress);
+          setAddressFetchFailed(false);
+          persistLocation({ latitude, longitude }, resolvedAddress);
+          return resolvedAddress;
+        }
+
+        setAddressFetchFailed(true);
+        return null;
+      } catch (err) {
+        if (err?.name === 'AbortError' || requestId !== geocodeRequestIdRef.current) {
+          return null;
+        }
+        setAddressFetchFailed(true);
+        return null;
+      } finally {
+        if (requestId === geocodeRequestIdRef.current) {
+          setFetchingAddress(false);
+          geocodeAbortRef.current = null;
+        }
+      }
+    },
+    [cancelPendingGeocode, persistLocation]
+  );
+
+  const retryReverseGeocode = useCallback(async () => {
+    if (!coords) return null;
+    return fetchAddressForCoords(coords.latitude, coords.longitude);
+  }, [coords, fetchAddressForCoords]);
 
   const detectCurrentLocation = useCallback(
     ({ showToast = true } = {}) => {
@@ -150,49 +219,64 @@ export const DeliveryProvider = ({ children }) => {
         return Promise.resolve(null);
       }
 
+      cancelPendingGeocode();
       setLocating(true);
       setError('');
 
-      return new Promise((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          async (position) => {
-            const lat = position.coords.latitude;
-            const lng = position.coords.longitude;
-            const resolvedAddress = await deliveryApi.reverseGeocode(lat, lng);
-            setLocating(false);
-            const result = await checkCoordinates(lat, lng, {
-              showToast,
-              addressText: resolvedAddress,
+      const getPosition = (options) =>
+        new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, options));
+
+      return getPosition({
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 60000,
+      })
+        .catch((geoErr) => {
+          // Fallback to lower-accuracy GPS/network positioning if high-accuracy times out on slow connections
+          if (geoErr.code === geoErr.TIMEOUT || geoErr.code === geoErr.POSITION_UNAVAILABLE) {
+            return getPosition({
+              enableHighAccuracy: false,
+              timeout: 15000,
+              maximumAge: 300000,
             });
-            resolve(result);
-          },
-          (geoErr) => {
-            setLocating(false);
-            let msg = 'Unable to fetch your current location. Please enable GPS/location services and try again.';
-            if (geoErr.code === geoErr.PERMISSION_DENIED) {
-              msg = 'Location permission denied. Please allow location access in your browser settings and click "My Current Location" again.';
-            } else if (geoErr.code === geoErr.POSITION_UNAVAILABLE) {
-              msg = 'GPS location is currently unavailable. Please ensure location services are turned on.';
-            } else if (geoErr.code === geoErr.TIMEOUT) {
-              msg = 'Location request timed out. Please check your GPS/signal and try again.';
-            }
-            setError(msg);
-            if (showToast) toast.error(msg);
-            resolve(null);
-          },
-          {
-            enableHighAccuracy: true,
-            timeout: 12000,
-            maximumAge: 60000,
           }
-        );
-      });
+          throw geoErr;
+        })
+        .then(async (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const nextCoords = { latitude: lat, longitude: lng };
+
+          setLocating(false);
+          setCoords(nextCoords);
+          customerAddressRef.current = '';
+          setCustomerAddress('');
+          persistLocation(nextCoords, '');
+
+          fetchAddressForCoords(lat, lng);
+          return checkCoordinates(lat, lng, { showToast });
+        })
+        .catch((geoErr) => {
+          setLocating(false);
+          let msg = 'Unable to fetch your current location. Please enable GPS/location services and try again.';
+          if (geoErr.code === geoErr.PERMISSION_DENIED) {
+            msg = 'Location permission denied. Please allow location access in your browser settings and click "My Current Location" again.';
+          } else if (geoErr.code === geoErr.POSITION_UNAVAILABLE) {
+            msg = 'GPS location is currently unavailable. Please ensure location services are turned on.';
+          } else if (geoErr.code === geoErr.TIMEOUT) {
+            msg = 'Location request timed out. Please check your GPS/signal and try again.';
+          }
+          setError(msg);
+          if (showToast) toast.error(msg);
+          return null;
+        });
     },
-    [checkCoordinates]
+    [cancelPendingGeocode, checkCoordinates, fetchAddressForCoords, persistLocation]
   );
 
   const selectAddress = useCallback(
     async (address, { showToast = false } = {}) => {
+      cancelPendingGeocode();
       setSelectedAddress(address || null);
       if (address && address.latitude != null && address.longitude != null) {
         return checkCoordinates(address.latitude, address.longitude, {
@@ -202,18 +286,39 @@ export const DeliveryProvider = ({ children }) => {
       }
       return null;
     },
-    [checkCoordinates]
+    [cancelPendingGeocode, checkCoordinates]
   );
 
   const clearLocation = useCallback(() => {
+    cancelPendingGeocode();
     setCoords(null);
+    customerAddressRef.current = '';
     setCustomerAddress('');
     setEligibility(null);
     setRouteInfo(null);
     setSelectedAddress(null);
     setError('');
     persistLocation(null);
-  }, [persistLocation]);
+  }, [cancelPendingGeocode, persistLocation]);
+
+  // Automatically retry pending address lookup when connection returns online
+  useEffect(() => {
+    const handleOnline = () => {
+      if (coords && !customerAddressRef.current && addressFetchFailed && !fetchingAddress) {
+        fetchAddressForCoords(coords.latitude, coords.longitude);
+      }
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [coords, addressFetchFailed, fetchingAddress, fetchAddressForCoords]);
+
+  useEffect(() => {
+    return () => {
+      if (geocodeAbortRef.current) {
+        geocodeAbortRef.current.abort();
+      }
+    };
+  }, []);
 
   // Re-verify stored coordinates whenever restaurant coordinates/radius/deliveryEnabled change
   useEffect(() => {
@@ -256,6 +361,8 @@ export const DeliveryProvider = ({ children }) => {
         routeInfo,
         checking,
         locating,
+        fetchingAddress,
+        addressFetchFailed,
         error,
         selectedAddress,
         maxRadiusKm,
@@ -264,6 +371,7 @@ export const DeliveryProvider = ({ children }) => {
         isEligible,
         isOutOfRange,
         detectCurrentLocation,
+        retryReverseGeocode,
         checkCoordinates,
         selectAddress,
         clearLocation,

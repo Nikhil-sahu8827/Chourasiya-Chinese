@@ -224,23 +224,23 @@ export const AdminDashboard = () => {
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="main-heading">Kitchen Operations Dashboard</h1>
           <p className="body-text !text-sm mt-1">Real-time incoming orders, operational stats and quick actions</p>
         </div>
-        <div className="flex items-center space-x-2.5 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             disabled={togglingRestaurant}
             onClick={handleToggleRestaurant}
-            className={`flex items-center space-x-2 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-md transition active:scale-95 disabled:opacity-60 ${
+            className={`w-full sm:w-auto flex items-center justify-center space-x-2 font-extrabold text-xs px-3.5 py-2.5 sm:py-2 rounded-xl shadow-md transition active:scale-95 disabled:opacity-60 ${
               status?.open
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                 : 'bg-rose-600 hover:bg-rose-700 text-white'
             }`}
             title={status?.open ? 'Click to Close Restaurant' : 'Click to Open Restaurant'}
           >
-            <span className={`w-2 h-2 rounded-full bg-white ${status?.open ? 'animate-pulse' : ''}`}></span>
+            <span className={`w-2 h-2 rounded-full bg-white shrink-0 ${status?.open ? 'animate-pulse' : ''}`}></span>
             <span>
               {togglingRestaurant
                 ? 'Updating...'
@@ -276,6 +276,7 @@ export const AdminDashboard = () => {
           <button
             onClick={loadData}
             className="p-2 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition shadow-sm text-sm"
+            aria-label="Refresh dashboard"
           >
             <FiRefreshCw className={loading ? 'animate-spin' : ''} />
           </button>
@@ -283,33 +284,33 @@ export const AdminDashboard = () => {
       </div>
 
       {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {statCards.map((card, i) => (
           <div
             key={i}
-            className={`p-5 rounded-3xl bg-white border shadow-sm transition space-y-2 ${
+            className={`p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border shadow-sm transition space-y-2 min-w-0 ${
               card.highlight ? 'border-amber-400 ring-2 ring-amber-100' : 'border-gray-100'
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-500">{card.label}</span>
-              <span className={`p-2.5 rounded-xl text-lg ${card.color}`}>{card.icon}</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] sm:text-xs font-bold text-gray-500 leading-tight">{card.label}</span>
+              <span className={`p-2 sm:p-2.5 rounded-xl text-base sm:text-lg shrink-0 ${card.color}`}>{card.icon}</span>
             </div>
-            <div className="text-2xl font-black text-gray-900">{card.val}</div>
+            <div className="text-xl sm:text-2xl font-black text-gray-900 break-words">{card.val}</div>
           </div>
         ))}
       </div>
 
       {/* Pending Orders (Accept or Reject First) */}
-      <div className="bg-white rounded-3xl border border-amber-200 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-amber-100 bg-amber-50/60 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <FiClock className="text-amber-600 text-lg" />
-            <h3 className="font-extrabold text-gray-900 text-base">
+      <div className="w-full max-w-full bg-white rounded-2xl sm:rounded-3xl border border-amber-200 shadow-sm overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-amber-100 bg-amber-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center space-x-2 min-w-0">
+            <FiClock className="text-amber-600 text-lg shrink-0" />
+            <h3 className="font-extrabold text-gray-900 text-base break-words">
               Pending Orders ({pendingOrders.length})
             </h3>
           </div>
-          <span className="text-xs text-amber-800 font-semibold">
+          <span className="text-xs text-amber-800 font-semibold break-words">
             Accept or Reject first; assign a delivery boy after acceptance
           </span>
         </div>
@@ -323,34 +324,84 @@ export const AdminDashboard = () => {
             {pendingOrders.map((ord) => (
               <div
                 key={ord.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-amber-50/20 transition"
+                className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4 hover:bg-amber-50/20 transition w-full min-w-0"
               >
-                <div className="space-y-1 text-xs">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono font-black text-gray-900 text-sm">
-                      #{ord.orderNumber}
-                    </span>
-                    <OrderStatusBadge status={ord.orderStatus} />
-                    <span className="font-black text-brand-600">
-                      ₹{Number(ord.totalAmount).toFixed(2)}
+                <div className="flex-1 min-w-0 space-y-3 text-xs">
+                  {/* Top Row: Order ID, Status, Total Amount */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
+                      <span className="font-mono font-black text-gray-900 text-sm break-all">
+                        #{ord.orderNumber}
+                      </span>
+                      <OrderStatusBadge status={ord.orderStatus} />
+                    </div>
+                    <span className="font-black text-brand-600 text-sm sm:text-base whitespace-nowrap">
+                      ₹{Number(ord.totalAmount || 0).toFixed(2)}
                     </span>
                   </div>
-                  <div className="text-gray-700 font-semibold">
-                    {ord.customerName} • {ord.customerMobile}
+
+                  {/* Customer & Delivery Details */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-gray-50/80 rounded-xl p-3 border border-gray-100">
+                    <div className="min-w-0 space-y-0.5">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                        Customer
+                      </span>
+                      <div className="text-gray-900 font-bold break-words">
+                        {ord.customerName}
+                      </div>
+                      <div className="text-gray-600 font-medium break-all">
+                        {ord.customerMobile}
+                      </div>
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                        Delivery Address
+                      </span>
+                      <div className="flex items-start gap-1.5 text-gray-600 min-w-0">
+                        <FiMapPin className="text-amber-600 shrink-0 mt-0.5" />
+                        <span className="break-words leading-relaxed">
+                          {ord.deliveryAddress || 'N/A'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-gray-500">{ord.deliveryAddress}</div>
+
+                  {/* Ordered Items & Quantities */}
+                  <div className="bg-amber-50/40 rounded-xl p-3 border border-amber-100/80 space-y-1.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                      Ordered Items ({ord.items?.length || 0})
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ord.items && ord.items.length > 0 ? (
+                        ord.items.map((item, idx) => (
+                          <span
+                            key={item.id || idx}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-amber-200/70 text-gray-800 font-semibold text-xs break-words max-w-full"
+                          >
+                            <span className="break-words">{item.foodName}</span>
+                            <span className="font-black text-brand-600 shrink-0">
+                              × {item.quantity}
+                            </span>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-gray-400">No items listed</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                {/* Action Buttons */}
+                <div className="flex flex-row sm:flex-wrap lg:flex-col items-stretch sm:items-center lg:items-end justify-end gap-2 shrink-0 w-full lg:w-auto pt-1 lg:pt-0">
                   <button
                     onClick={() => handleUpdateStatus(ord.id, 'ACCEPTED')}
-                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs transition"
+                    className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs transition text-center whitespace-nowrap"
                   >
                     Accept Order
                   </button>
                   <button
                     onClick={() => setRejectModalTarget({ orderId: ord.id, orderNumber: ord.orderNumber })}
-                    className="px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition"
+                    className="flex-1 sm:flex-none px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition text-center whitespace-nowrap"
                   >
                     Reject
                   </button>
@@ -362,25 +413,145 @@ export const AdminDashboard = () => {
       </div>
 
       {/* Live Recent Orders Table */}
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-            <h3 className="font-extrabold text-gray-900 text-base">Live Order Stream (COD)</h3>
+      <div className="w-full max-w-full bg-white rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center space-x-2 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+            <h3 className="font-extrabold text-gray-900 text-base break-words">Live Order Stream (COD)</h3>
           </div>
           <span className="text-xs text-gray-400 font-medium">Real-time WebSocket active</span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        {/* Mobile & Tablet Card View */}
+        <div className="block lg:hidden divide-y divide-gray-100">
+          {recentOrders.length === 0 ? (
+            <div className="py-10 px-4 text-center text-xs text-gray-400">
+              No active orders found in the database.
+            </div>
+          ) : (
+            recentOrders.map((ord) => (
+              <div key={ord.id} className="p-4 sm:p-5 space-y-3 min-w-0">
+                <div className="flex items-start justify-between gap-3 min-w-0">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <span className="font-mono font-bold text-gray-900 text-sm block break-all">
+                      #{ord.orderNumber}
+                    </span>
+                    <div className="font-bold text-gray-800 text-xs break-words">{ord.customerName}</div>
+                    <div className="text-gray-500 text-[11px] break-all">{ord.customerMobile}</div>
+                  </div>
+                  <div className="shrink-0 flex flex-col items-end gap-1">
+                    <OrderStatusBadge status={ord.orderStatus} />
+                    <span className="font-black text-brand-600 text-sm whitespace-nowrap">
+                      ₹{Number(ord.totalAmount || 0).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                {ord.deliveryAddress && (
+                  <div className="flex items-start gap-1.5 text-xs text-gray-600 min-w-0">
+                    <FiMapPin className="text-gray-400 shrink-0 mt-0.5" />
+                    <span className="break-words leading-relaxed">{ord.deliveryAddress}</span>
+                  </div>
+                )}
+
+                <div className="bg-gray-50 rounded-xl p-2.5 border border-gray-100 flex flex-wrap gap-1.5">
+                  {ord.items?.map((i, idx) => (
+                    <span
+                      key={i.id || idx}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-gray-200 text-xs text-gray-700 font-medium break-words max-w-full"
+                    >
+                      <span className="break-words">{i.foodName}</span>
+                      <span className="font-bold text-gray-900 shrink-0">× {i.quantity}</span>
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    onClick={() => setActiveOrderModal(ord)}
+                    className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs shrink-0"
+                    title="View Full Order Details"
+                  >
+                    <FiEye />
+                  </button>
+
+                  {ord.orderStatus === 'PENDING' && (
+                    <>
+                      <button
+                        onClick={() => handleUpdateStatus(ord.id, 'ACCEPTED')}
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap"
+                      >
+                        Accept Order
+                      </button>
+                      <button
+                        onClick={() => setRejectModalTarget({ orderId: ord.id, orderNumber: ord.orderNumber })}
+                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap"
+                      >
+                        Reject
+                      </button>
+                    </>
+                  )}
+
+                  {['ACCEPTED', 'WAITING_FOR_DELIVERY_BOY'].includes(ord.orderStatus) && (
+                    <button
+                      onClick={() => openAssignToAcceptModal(ord)}
+                      className="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-xs transition whitespace-nowrap"
+                    >
+                      Assign Delivery Boy
+                    </button>
+                  )}
+
+                  {ord.orderStatus === 'DELIVERY_BOY_ASSIGNED' && (
+                    <button
+                      onClick={() => handleUpdateStatus(ord.id, 'PREPARING')}
+                      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap"
+                    >
+                      Mark Preparing
+                    </button>
+                  )}
+
+                  {ord.orderStatus === 'PREPARING' && (
+                    <button
+                      onClick={() => handleUpdateStatus(ord.id, 'READY')}
+                      className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap"
+                    >
+                      Mark Ready
+                    </button>
+                  )}
+
+                  {ord.orderStatus === 'READY' && (
+                    <button
+                      onClick={() => handleUpdateStatus(ord.id, 'OUT_FOR_DELIVERY')}
+                      className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap"
+                    >
+                      Out for Delivery
+                    </button>
+                  )}
+
+                  {ord.orderStatus === 'OUT_FOR_DELIVERY' && (
+                    <button
+                      onClick={() => handleUpdateStatus(ord.id, 'COMPLETED')}
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap"
+                    >
+                      Complete
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden lg:block w-full">
+          <table className="w-full table-fixed text-left text-xs">
             <thead className="bg-gray-50/75 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-100">
               <tr>
-                <th className="py-3.5 px-6">Order ID</th>
-                <th className="py-3.5 px-4">Customer</th>
-                <th className="py-3.5 px-4">Dishes</th>
-                <th className="py-3.5 px-4">Amount</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-6 text-right">Actions</th>
+                <th className="py-3.5 px-4 w-[14%]">Order ID</th>
+                <th className="py-3.5 px-4 w-[25%]">Customer &amp; Address</th>
+                <th className="py-3.5 px-4 w-[25%]">Dishes &amp; Qty</th>
+                <th className="py-3.5 px-4 w-[10%]">Amount</th>
+                <th className="py-3.5 px-4 w-[12%]">Status</th>
+                <th className="py-3.5 px-4 w-[14%] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -392,96 +563,111 @@ export const AdminDashboard = () => {
                 </tr>
               ) : (
                 recentOrders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-gray-50/50 transition">
-                    <td className="py-4 px-6 font-mono font-bold text-gray-900 whitespace-nowrap">
-                      {ord.orderNumber}
+                  <tr key={ord.id} className="hover:bg-gray-50/50 transition align-top">
+                    <td className="py-4 px-4 font-mono font-bold text-gray-900 break-words">
+                      #{ord.orderNumber}
                     </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      <div className="font-bold text-gray-800">{ord.customerName}</div>
-                      <div className="text-gray-400 text-[11px]">{ord.customerMobile}</div>
+                    <td className="py-4 px-4 min-w-0">
+                      <div className="font-bold text-gray-800 break-words">{ord.customerName}</div>
+                      <div className="text-gray-500 text-[11px] break-all">{ord.customerMobile}</div>
+                      {ord.deliveryAddress && (
+                        <div className="text-gray-500 text-[11px] mt-1 break-words leading-snug">
+                          {ord.deliveryAddress}
+                        </div>
+                      )}
                     </td>
-                    <td className="py-4 px-4">
-                      <span className="text-gray-600 line-clamp-1 max-w-[200px]">
-                        {ord.items?.map((i) => `${i.foodName} (${i.quantity})`).join(', ')}
-                      </span>
+                    <td className="py-4 px-4 min-w-0">
+                      <div className="flex flex-wrap gap-1">
+                        {ord.items?.map((i, idx) => (
+                          <span
+                            key={i.id || idx}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-[11px] font-medium break-words max-w-full"
+                          >
+                            <span className="break-words">{i.foodName}</span>
+                            <span className="font-bold text-gray-900 shrink-0">× {i.quantity}</span>
+                          </span>
+                        ))}
+                      </div>
                     </td>
                     <td className="py-4 px-4 font-black text-brand-600 whitespace-nowrap">
-                      ₹{Number(ord.totalAmount).toFixed(2)}
+                      ₹{Number(ord.totalAmount || 0).toFixed(2)}
                     </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
+                    <td className="py-4 px-4">
                       <OrderStatusBadge status={ord.orderStatus} />
                     </td>
-                    <td className="py-4 px-6 text-right whitespace-nowrap space-x-1">
-                      <button
-                        onClick={() => setActiveOrderModal(ord)}
-                        className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700"
-                        title="View Full Order Details"
-                      >
-                        <FiEye />
-                      </button>
+                    <td className="py-4 px-4 text-right">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => setActiveOrderModal(ord)}
+                          className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 shrink-0"
+                          title="View Full Order Details"
+                        >
+                          <FiEye />
+                        </button>
 
-                      {/* Quick Status Action Buttons */}
-                      {ord.orderStatus === 'PENDING' && (
-                        <>
+                        {/* Quick Status Action Buttons */}
+                        {ord.orderStatus === 'PENDING' && (
+                          <>
+                            <button
+                              onClick={() => handleUpdateStatus(ord.id, 'ACCEPTED')}
+                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] transition whitespace-nowrap"
+                            >
+                              Accept Order
+                            </button>
+                            <button
+                              onClick={() => setRejectModalTarget({ orderId: ord.id, orderNumber: ord.orderNumber })}
+                              className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-[11px] transition whitespace-nowrap"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+
+                        {['ACCEPTED', 'WAITING_FOR_DELIVERY_BOY'].includes(ord.orderStatus) && (
                           <button
-                            onClick={() => handleUpdateStatus(ord.id, 'ACCEPTED')}
-                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] transition"
+                            onClick={() => openAssignToAcceptModal(ord)}
+                            className="px-2.5 py-1 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-lg text-[11px] transition whitespace-nowrap"
                           >
-                            Accept Order
+                            Assign Delivery Boy
                           </button>
+                        )}
+
+                        {ord.orderStatus === 'DELIVERY_BOY_ASSIGNED' && (
                           <button
-                            onClick={() => setRejectModalTarget({ orderId: ord.id, orderNumber: ord.orderNumber })}
-                            className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-[11px] transition"
+                            onClick={() => handleUpdateStatus(ord.id, 'PREPARING')}
+                            className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-[11px] transition whitespace-nowrap"
                           >
-                            Reject
+                            Mark Preparing
                           </button>
-                        </>
-                      )}
+                        )}
 
-                      {['ACCEPTED', 'WAITING_FOR_DELIVERY_BOY'].includes(ord.orderStatus) && (
-                        <button
-                          onClick={() => openAssignToAcceptModal(ord)}
-                          className="px-2.5 py-1 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-lg text-[11px] transition"
-                        >
-                          Assign Delivery Boy
-                        </button>
-                      )}
+                        {ord.orderStatus === 'PREPARING' && (
+                          <button
+                            onClick={() => handleUpdateStatus(ord.id, 'READY')}
+                            className="px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg text-[11px] transition whitespace-nowrap"
+                          >
+                            Mark Ready
+                          </button>
+                        )}
 
-                      {ord.orderStatus === 'DELIVERY_BOY_ASSIGNED' && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'PREPARING')}
-                          className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-[11px] transition"
-                        >
-                          Mark Preparing
-                        </button>
-                      )}
+                        {ord.orderStatus === 'READY' && (
+                          <button
+                            onClick={() => handleUpdateStatus(ord.id, 'OUT_FOR_DELIVERY')}
+                            className="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg text-[11px] transition whitespace-nowrap"
+                          >
+                            Out for Delivery
+                          </button>
+                        )}
 
-                      {ord.orderStatus === 'PREPARING' && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'READY')}
-                          className="px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg text-[11px] transition"
-                        >
-                          Mark Ready
-                        </button>
-                      )}
-
-                      {ord.orderStatus === 'READY' && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'OUT_FOR_DELIVERY')}
-                          className="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg text-[11px] transition"
-                        >
-                          Out for Delivery
-                        </button>
-                      )}
-
-                      {ord.orderStatus === 'OUT_FOR_DELIVERY' && (
-                        <button
-                          onClick={() => handleUpdateStatus(ord.id, 'COMPLETED')}
-                          className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] transition"
-                        >
-                          Complete
-                        </button>
-                      )}
+                        {ord.orderStatus === 'OUT_FOR_DELIVERY' && (
+                          <button
+                            onClick={() => handleUpdateStatus(ord.id, 'COMPLETED')}
+                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] transition whitespace-nowrap"
+                          >
+                            Complete
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -494,7 +680,7 @@ export const AdminDashboard = () => {
       {/* Order Detail Modal */}
       {activeOrderModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-gray-100">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-gray-100 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
                 <h3 className="font-extrabold text-gray-900 text-lg">Order #{activeOrderModal.orderNumber}</h3>
@@ -540,7 +726,7 @@ export const AdminDashboard = () => {
       {/* Assign Delivery Boy to Accept Order Modal */}
       {assignModalOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-100">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-gray-100 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
                 <h3 className="font-extrabold text-gray-900 text-base">
